@@ -1,0 +1,60 @@
+name: NASA audio importer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nasa-import.yml'
+permissions:
+  contents: read
+jobs:
+  quarantine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install audio and malware validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Retrieve NASA archive candidates and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p quarantine
+          python - <<'PY'
+          import urllib.request,json,urllib.parse
+          from pathlib import Path
+          queries={'saturn':'Saturn Radio Emissions','voyager':'Interstellar Plasma Sounds','jupiter':'Lightning on Jupiter','enceladus':'Enceladus Sound','kepler':'KIC12268220C','apollo':'Eagle Has Landed'}
+          manifest={}
+          for name,q in queries.items():
+              try:
+                  url='https://images-api.nasa.gov/search?'+urllib.parse.urlencode({'q':q,'media_type':'audio'})
+                  data=json.load(urllib.request.urlopen(url,timeout=30))
+                  for item in data['collection']['items'][:5]:
+                      assets=json.load(urllib.request.urlopen(item['href'],timeout=30))
+                      candidates=[a for a in assets if urllib.parse.urlparse(a).scheme=='https' and (urllib.parse.urlparse(a).hostname or '').endswith('.nasa.gov') and urllib.parse.urlparse(a).path.lower().endswith(('.mp3','.wav'))]
+                      if not candidates: continue
+                      with urllib.request.urlopen(candidates[0],timeout=60) as r:
+                          if not (urllib.parse.urlparse(r.url).hostname or '').endswith('.nasa.gov'): raise ValueError('Unexpected host')
+                          b=r.read(50000001)
+                      if len(b)>50000000: raise ValueError('Too large')
+                      Path('quarantine/'+name+'.raw').write_bytes(b)
+                      manifest[name]={'source':candidates[0],'metadata':item['data'],'rights_review':'pending'}
+                      break
+              except Exception as e: print(name,e)
+          Path('quarantine/sources.json').write_text(json.dumps(manifest,indent=2))
+          PY
+          shopt -s nullglob
+          for f in quarantine/*.raw; do
+            clamscan --no-summary "$f"
+            ffmpeg -nostdin -v error -i "$f" -map 0:a:0 -vn -map_metadata -1 -map_chapters -1 -c:a libmp3lame -b:a 192k "${f%.raw}.mp3"
+            clamscan --no-summary "${f%.raw}.mp3"
+            ffprobe -v error -show_format -show_streams "${f%.raw}.mp3" > "${f%.raw}.probe.txt"
+            rm "$f"
+          done
+          sha256sum quarantine/* > checksums.txt
+          mv checksums.txt quarantine/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nasa-audio-pending-rights-review
+          path: quarantine/
