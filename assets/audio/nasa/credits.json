@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "review_date": "2026-12-22",
+  "context": "Free independent artistic and educational sound study; not affiliated with, sponsored, or endorsed by NASA or University of Iowa. Preserve attribution in shared mixes; no claim to original source audio copyright.",
+  "validation": {
+    "run": "https://github.com/fwrd-go/foley-wave/actions/runs/50999096951",
+    "artifact_sha256": "6ad0d598859eba93ed3bf7c85ea902a713754030b35723059e1c2e654d68cea1",
+    "checks": [
+      "Original and re-encoded MP3 ClamAV scan: no detection",
+      "Archive and file SHA-256 checked",
+      "MP3 decoded with ffmpeg and ffprobe",
+      "Metadata and nonaudio streams stripped by importer"
+    ],
+    "limits": "Antivirus results are not an absolute security guarantee. Historical source audio can contain distortion."
+  },
+  "media_usage": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "space_audio_attribution": "https://space.physics.uiowa.edu/plasma-wave/space-audio/citation.html",
+  "recordings": {
+    "apollo": {
+      "title": "Apollo 11: Eagle Has Landed",
+      "source": "https://www.nasa.gov/wp-content/uploads/2015/01/569462main_eagle_has_landed.mp3",
+      "listing": "https://www.nasa.gov/historical-sounds/",
+      "credit": "NASA",
+      "usage_note": "Historical mission transmission; NASA media usage guidelines; review publicity rights separately before promotional/commercial use.",
+      "file": "apollo.mp3",
+      "sha256": "f660cbf202f26a0b28e2c2524765b28e744ff1380db2ca6e9d1dc2b6bf473281",
+      "encoding": "MP3 re-encoded from original and metadata removed"
+    },
+    "saturn": {
+      "title": "Cassini: Saturn Radio Emissions #1",
+      "source": "https://www.nasa.gov/wp-content/uploads/2015/01/584791main_spookysaturn.mp3",
+      "listing": "https://www.nasa.gov/historical-sounds/",
+      "credit": "NASA/JPL-Caltech/University of Iowa",
+      "usage_note": "NASA archive; University of Iowa Space Audio attribution guidance.",
+      "file": "saturn.mp3",
+      "sha256": "939e4355fc6a26245891d2536480d50d7bcbfb6066852e41f14bb2d08ef96de7",
+      "encoding": "MP3 re-encoded from original and metadata removed"
+    },
+    "enceladus": {
+      "title": "Cassini: Enceladus Sound",
+      "source": "https://www.nasa.gov/wp-content/uploads/2015/01/584796main_enceladus.mp3",
+      "listing": "https://www.nasa.gov/historical-sounds/",
+      "credit": "NASA/JPL-Caltech/University of Iowa",
+      "usage_note": "NASA archive; University of Iowa Space Audio attribution guidance.",
+      "file": "enceladus.mp3",
+      "sha256": "524ae5c8b48acd499a56e2ffb5a5725616fcc9d47c40ec66513ac07960e23e6a",
+      "encoding": "MP3 re-encoded from original and metadata removed"
+    },
+    "jupiter": {
+      "title": "Voyager: Lightning on Jupiter",
+      "source": "https://www.nasa.gov/wp-content/uploads/2015/01/603921main_voyager_jupiter_lightning.mp3",
+      "listing": "https://www.nasa.gov/historical-sounds/",
+      "credit": "NASA/University of Iowa",
+      "usage_note": "NASA archive; University of Iowa Space Audio CC BY 4.0 guidance.",
+      "file": "jupiter.mp3",
+      "sha256": "182f41d41543eee5757c59bbebd14b2de7bd10c1edf668e6f833ec64ea95a563",
+      "encoding": "MP3 re-encoded from original and metadata removed"
+    },
+    "kepler": {
+      "title": "Kepler: Star KIC12268220C Light Curve Waves to Sound",
+      "source": "https://www.nasa.gov/wp-content/uploads/2015/01/578358main_kepler_star_KIC12268220C.mp3",
+      "listing": "https://www.nasa.gov/historical-sounds/",
+      "credit": "NASA",
+      "usage_note": "NASA archive; NASA media usage guidelines.",
+      "file": "kepler.mp3",
+      "sha256": "9a596b41465fe1a33517230b1b8d6c78908c54a3f010a8383215eea8370e0763",
+      "encoding": "MP3 re-encoded from original and metadata removed"
+    }
+  },
+  "unavailable": {
+    "voyager": "Interstellar plasma source returned HTTP 404; no substitute installed."
+  }
+}
