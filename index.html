@@ -1,5 +1,188 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FOLEY WAVE / COSMIC</title><style>body{background:#12151b;color:#eee;font:16px Arial;margin: auto;max-width:800px;padding:20px}h1{font-size:clamp(65px,15vw,120px);line-height:.8;letter-spacing:-5px;margin:30px 0}button{padding:14px;background:#303641;color:white;border:0;font-weight:bold;margin:3px;cursor:pointer}button:disabled{opacity:.4}#pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pad{padding:15px;color:#12151b;min-width:0;overflow-wrap:anywhere}.pad button,.pad input{width:100%;margin:8px 0}.active{outline:3px solid white;outline-offset:-5px}canvas{width:100%;height:200px}small{letter-spacing:2px}input{accent-color:#a7b8cb}body{background:#0b0b0d;color:#f5f1e8}h1{font-weight:1000;letter-spacing:-.075em}canvas{height:auto;aspect-ratio:1;display:block;margin:22px 0;background:#09090b}#pads{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pad{color:white!important;background:linear-gradient(145deg,#353539,#09090b 65%)!important;border-top:5px solid var(--pigment);padding:10px}.pad button{font-size:11px;padding:10px 2px;background:#242427}.pad strong{font-size:clamp(10px,3vw,18px)}button{border-radius:0}small{font-weight:bold}a{color:#eee}</style><small>FWRD.GO / SOUND STUDIES 002</small><h1>FOLEY<br>WAVE.</h1><small>COSMIC / THE UNIVERSE IS YOUR INSTRUMENT</small><canvas id="visual" width="800" height="800"></canvas><button id="beat">START BEAT</button><label>Tempo <input id="tempo" type="range" min="70" max="135" value="118"></label><label>Beat level <input id="level" type="range" min="0" max="100" value="45"></label><p><label><input id="loop" type="checkbox"> Loop signals</label></p><div id="pads"></div><p id="status" role="status">Five original NASA sounds ready. Voyager unavailable.</p><button id="record">● RECORD</button><button id="stop">■ STOP</button><button id="listen" disabled>LISTEN</button><button id="save" disabled>SAVE AUDIO</button><span id="clock">00:00</span><p><label>Import your own audio <input id="files" type="file" accept="audio/*" multiple></label></p><p><a style="color:#a7b8cb" href="https://www.nasa.gov/historical-sounds/">NASA audio archive</a> · Audio courtesy of NASA and the University of Iowa, with <a href="https://space.physics.uiowa.edu/plasma-wave/space-audio/citation.html">Space Audio attribution guidance</a>. <a href="assets/audio/nasa/credits.json">Recording credits</a>. Please credit the original sources when sharing mixes. Independent creative project; no NASA endorsement. Scientific signals may be sonifications.</p><script>
-const $=id=>document.getElementById(id), colors=['#007F9D','#E6AC12','#A72C58','#D94D20','#009CA8','#e9dfcf'];let ac,mix,drums,dest,analyser,noise,beat=false,timer,next,step=0,rec,chunks=[],take,player,start,clock;const voices=new Map(),buffers=new Map(),samples=['SATURN','VOYAGER','JUPITER','ENCELADUS','KEPLER','APOLLO'];function init(){if(!ac){ac=new AudioContext();mix=ac.createGain();mix.gain.value=.7;drums=ac.createGain();drums.gain.value=.45;drums.connect(mix);let comp=ac.createDynamicsCompressor();dest=ac.createMediaStreamDestination();analyser=ac.createAnalyser();mix.connect(comp);comp.connect(dest);comp.connect(analyser);analyser.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}ac.resume()}function tone(t,f,end,d,amp){let o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(drums);o.start(t);o.stop(t+d)}function hat(t,d,amp){let s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=6500;g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(drums);s.start(t);s.stop(t+d)}function tick(){if(next<ac.currentTime-.2)next=ac.currentTime;while(next<ac.currentTime+.1){if(step%4===0)tone(next,125,43,.28,.8);if(step%4===2){hat(next,.12,.12);tone(next,55,54,.2,.17)}if(step%8===4)hat(next,.16,.15);step++;next+=60/+$('tempo').value/4}}$('beat').onclick=()=>{init();beat=!beat;$('beat').textContent=beat?'STOP BEAT':'START BEAT';if(beat){next=ac.currentTime+.03;timer=setInterval(tick,25)}else clearInterval(timer)};$('level').oninput=()=>{if(drums)drums.gain.value=+$('level').value/100};function off(i){let v=voices.get(i);if(v){voices.delete(i);v.s.stop();v.p.classList.remove('active')}}function pad(name,url,buffer){let i=$('pads').children.length,p=document.createElement('div');p.className='pad';p.style.setProperty('--pigment',colors[i%6]);let title=document.createElement('strong');title.textContent=name;let b=document.createElement('button');b.textContent='PLAY / MUTE';let v=document.createElement('input');v.type='range';v.min=0;v.max=100;v.value=60;v.setAttribute('aria-label',name+' volume');if(buffer)buffers.set(i,buffer);v.oninput=()=>{if(voices.has(i))voices.get(i).g.gain.value=+v.value/100};b.onclick=async()=>{init();if(voices.has(i)){off(i);return}b.disabled=true;try{if(!buffers.has(i)){let r=await fetch(url);if(!r.ok)throw Error();buffers.set(i,await ac.decodeAudioData(await r.arrayBuffer()))}let s=ac.createBufferSource(),g=ac.createGain();s.buffer=buffers.get(i);s.loop=$('loop').checked;g.gain.value=+v.value/100;s.connect(g);g.connect(mix);voices.set(i,{s,g,p});s.onended=()=>{if(voices.get(i)?.s===s){voices.delete(i);p.classList.remove('active')}};s.start();p.classList.add('active');$('status').textContent=name+' playing'}catch(e){$('status').textContent=name+' audio not installed yet. Import a recording to play.'}finally{b.disabled=false}};p.append(title,v,b);$('pads').append(p)}samples.forEach(n=>{pad(n,'assets/audio/nasa/'+n.toLowerCase()+'.mp3');if(n==='VOYAGER'){const unavailable=$('pads').lastElementChild;unavailable.querySelector('button').textContent='UNAVAILABLE';unavailable.querySelector('button').disabled=true;unavailable.querySelector('input').disabled=true;unavailable.title='Original NASA download unavailable';}});$('loop').onchange=()=>voices.forEach(v=>v.s.loop=$('loop').checked);$('files').onchange=async e=>{init();for(let f of e.target.files){try{pad(f.name,'',await ac.decodeAudioData(await f.arrayBuffer()))}catch(e){$('status').textContent='Unsupported audio'}}};$('record').onclick=()=>{init();if(rec?.state==='recording')return;try{chunks=[];rec=new MediaRecorder(dest.stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{take=new Blob(chunks,{type:rec.mimeType});$('save').disabled=$('listen').disabled=false;$('status').textContent='Mix captured'};rec.start(1000);start=Date.now();clock=setInterval(()=>{let s=Math.floor((Date.now()-start)/1000);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250);$('status').textContent='Recording'}catch(e){$('status').textContent='Recording unavailable'}};$('stop').onclick=()=>{if(beat)$('beat').click();[...voices.keys()].forEach(off);if(player)player.pause();if(rec?.state==='recording')rec.stop();clearInterval(clock)};$('listen').onclick=()=>{if(take){if(player)player.pause();player=new Audio(URL.createObjectURL(take));player.play()}};$('save').onclick=()=>{if(!take)return;let a=document.createElement('a');a.href=URL.createObjectURL(take);a.download='FOLEY-WAVE-'+Date.now()+'.'+(take.type.includes('mp4')?'m4a':take.type.includes('ogg')?'ogg':'webm');a.click()};
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FOLEY WAVE / COSMIC</title><style>body{background:#12151b;color:#eee;font:16px Arial;margin: auto;max-width:800px;padding:20px}h1{font-size:clamp(65px,15vw,120px);line-height:.8;letter-spacing:-5px;margin:30px 0}button{padding:14px;background:#303641;color:white;border:0;font-weight:bold;margin:3px;cursor:pointer}button:disabled{opacity:.4}#pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pad{padding:15px;color:#12151b;min-width:0;overflow-wrap:anywhere}.pad button,.pad input{width:100%;margin:8px 0}.active{outline:3px solid white;outline-offset:-5px}canvas{width:100%;height:200px}small{letter-spacing:2px}input{accent-color:#a7b8cb}body{background:#0b0b0d;color:#f5f1e8}h1{font-weight:1000;letter-spacing:-.075em}canvas{height:auto;aspect-ratio:1;display:block;margin:22px 0;background:#09090b}#pads{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pad{color:white!important;background:linear-gradient(145deg,#353539,#09090b 65%)!important;border-top:5px solid var(--pigment);padding:10px}.pad button{font-size:11px;padding:10px 2px;background:#242427}.pad strong{font-size:clamp(10px,3vw,18px)}button{border-radius:0}small{font-weight:bold}a{color:#eee}
+.audio-deck{display:grid;gap:12px;padding:14px;background:#17171b;border-top:3px solid #007f9d}
+.audio-deck .transport{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.audio-deck #beat{font-size:15px;min-height:48px;background:#e9dfcf;color:#0b0b0d;margin:0;padding:14px 18px}
+.audio-deck .transport button[aria-pressed=true]{background:#007f9d;color:#fff}
+.audio-deck .mixcontrols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.audio-deck .mixcontrols label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:bold}
+.audio-deck input[type=range]{width:100%;margin:0;accent-color:#e9dfcf}
+.audio-deck .levelrow{display:flex;align-items:center;gap:11px;font-size:11px;color:#ccc}
+.audio-deck meter{width:100px;height:13px;accent-color:#00a6a6}
+.audio-deck #audio-state{font-size:12px;line-height:1.4;color:#ddd;flex:1}
+.pad button[aria-pressed=true]{background:#e9dfcf;color:#0b0b0d}
+@media(max-width:360px){#pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><small>FWRD.GO / SOUND STUDIES 002</small><h1>FOLEY<br>WAVE.</h1><small>COSMIC / THE UNIVERSE IS YOUR INSTRUMENT</small><canvas id="visual" width="800" height="800"></canvas><section class="audio-deck" aria-label="Sound mixer"><div class="transport"><button id="beat" aria-pressed="false">▶ START BEAT</button><div id="audio-state" role="status">Tap START BEAT to enable audio.</div></div><div class="mixcontrols"><label><span>TEMPO <output id="bpm-read">118</output> BPM</span><input id="tempo" type="range" min="70" max="135" value="118"></label><label>HOUSE BEAT<input id="level" type="range" min="0" max="100" value="68"></label><label>808 BASS<input id="basslevel" type="range" min="0" max="100" value="70"></label><label>MASTER VOLUME<input id="masterlevel" type="range" min="0" max="100" value="80"></label></div><div class="levelrow"><span>OUTPUT</span><meter id="signal" min="0" max="1" value="0" aria-label="Audio output signal"></meter><span id="signal-label">Silent</span></div></section><p><label><input id="loop" type="checkbox"> Loop signals</label></p><div id="pads"></div><p id="status" role="status">Tap a NASA sample to play it. Voyager unavailable.</p><button id="record">● RECORD</button><button id="stop">■ STOP</button><button id="listen" disabled>LISTEN</button><button id="save" disabled>SAVE AUDIO</button><span id="clock">00:00</span><p><label>Import your own audio <input id="files" type="file" accept="audio/*" multiple></label></p><p><a style="color:#a7b8cb" href="https://www.nasa.gov/historical-sounds/">NASA audio archive</a> · Audio courtesy of NASA and the University of Iowa, with <a href="https://space.physics.uiowa.edu/plasma-wave/space-audio/citation.html">Space Audio attribution guidance</a>. <a href="assets/audio/nasa/credits.json">Recording credits</a>. Please credit the original sources when sharing mixes. Independent creative project; no NASA endorsement. Scientific signals may be sonifications.</p><script>
+const $=id=>document.getElementById(id),colors=['#007F9D','#E6AC12','#A72C58','#D94D20','#009CA8','#e9dfcf'];
+let ac,mix,drums,bass,dest,analyser,master,noise,beat=false,timer,next=0,step=0,rec,chunks=[],take,player,start,clock,beatPending=false,transportGeneration=0,unlockPending=null;
+const voices=new Map(),buffers=new Map(),pendingBuffers=new Map(),scheduled=new Set(),sources=['SATURN','VOYAGER','JUPITER','ENCELADUS','KEPLER','APOLLO'];
+function status(message){$('status').textContent=message}
+function soundState(message){$('audio-state').textContent=message}
+function init(){
+  // iOS plays Web Audio through the ringer/ambient category by default. Request media playback instead.
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(ac)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw Error('This browser does not support Web Audio.');
+  ac=new AC({latencyHint:'interactive'});
+  mix=ac.createGain();mix.gain.value=1;
+  drums=ac.createGain();drums.gain.value=+$('level').value/100;
+  bass=ac.createGain();bass.gain.value=+$('basslevel').value/100;
+  drums.connect(mix);bass.connect(mix);
+  master=ac.createGain();master.gain.value=+$('masterlevel').value/100*.86;
+  const compressor=ac.createDynamicsCompressor();
+  compressor.threshold.value=-14;compressor.knee.value=18;compressor.ratio.value=4;
+  compressor.attack.value=.005;compressor.release.value=.16;
+  analyser=ac.createAnalyser();analyser.fftSize=1024;
+  mix.connect(compressor);compressor.connect(master);master.connect(analyser);analyser.connect(ac.destination);
+  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+  const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  ac.addEventListener('statechange',()=>{if(ac.state==='running')soundState('Audio enabled');else if(ac.state==='interrupted'||ac.state==='suspended')soundState('Audio paused — tap START BEAT or a sound to resume.')});
+}
+function enableAudio(){
+  try{init()}catch(error){soundState(error.message);return Promise.reject(error)}
+  if(ac.state==='running'){soundState('Audio enabled');return Promise.resolve()}
+  if(unlockPending)return unlockPending;
+  soundState('Enabling audio…');
+  // Invoke resume and a silent buffer directly during the real user gesture, before awaiting anything.
+  let resume;
+  try{resume=ac.resume();const silent=ac.createBufferSource();silent.buffer=ac.createBuffer(1,1,ac.sampleRate);silent.connect(ac.destination);silent.start(0)}catch(e){return Promise.reject(e)}
+  unlockPending=Promise.race([resume,new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio is blocked. Tap again or open in Safari.')),2200))])
+    .then(()=>{if(ac.state!=='running')throw Error('Audio is paused. Tap again.');soundState('Audio enabled')})
+    .catch(e=>{soundState(e.message);throw e}).finally(()=>unlockPending=null);
+  return unlockPending;
+}
+function track(node){scheduled.add(node);node.onended=()=>{scheduled.delete(node);try{node.disconnect()}catch(e){}}}
+function tone(t,from,to,d,level,bus=drums,type='sine',attack=.006){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;
+  o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,to),t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,level),t+Math.min(attack,d*.25));
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(bus);track(o);o.start(t);o.stop(t+d+.01)
+}
+function percussion(t,d,level,f,type='highpass',q=.7){
+  const s=ac.createBufferSource(),filter=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;filter.type=type;filter.frequency.value=f;filter.Q.value=q;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(filter);filter.connect(g);g.connect(drums);track(s);s.start(t);s.stop(t+d+.01)
+}
+function kick(t){
+  tone(t,155,43,.27,.83,drums,'sine',.003);
+  tone(t,270,63,.12,.16,drums,'triangle',.002);
+  percussion(t,.024,.09,2000,'bandpass',1.3);
+}
+function clap(t){[0,.014,.026].forEach((offset,i)=>percussion(t+offset,i===2?.14:.045,i===2?.18:.09,1700,'bandpass',.75))}
+function sub808(t,f,len){
+  // Sub fundamentals plus light octave harmonics so the bass is audible on small phone speakers.
+  tone(t,f*1.1,f,len,.43,bass,'sine');
+  tone(t,f*2,f*2,len*.9,.16,bass,'triangle');
+  tone(t,f*3,f*3,len*.65,.055,bass,'sine');
+}
+function scheduleBeat(t,n){
+  const pos=n%16,bar=Math.floor(n/16)%4;
+  const root=[55,55,43.65,49][bar],beatSeconds=60/+$('tempo').value;
+  if(pos%4===0)kick(t);
+  if(pos===4||pos===12)clap(t);
+  if(pos%4===2)percussion(t,.135,.13,6900);
+  if(pos%4===3||pos===9)percussion(t,.045,.055,8500);
+  if([2,6,9,14].includes(pos))sub808(t,root*(pos===9?1.4983:1),beatSeconds*(pos===14?.37:.54));
+}
+function tick(){
+  if(!beat||!ac||ac.state!=='running')return;
+  if(next<ac.currentTime-.15)next=ac.currentTime+.035;
+  while(next<ac.currentTime+.10){scheduleBeat(next,step++);next+=60/+$('tempo').value/4}
+}
+function stopBeat(){
+  beat=false;beatPending=false;transportGeneration++;clearInterval(timer);
+  scheduled.forEach(n=>{try{n.stop()}catch(e){}});scheduled.clear();
+  $('beat').textContent='▶ START BEAT';$('beat').setAttribute('aria-pressed','false');
+}
+$('beat').onclick=async()=>{
+  if(beat||beatPending){stopBeat();return}
+  const generation=++transportGeneration;beatPending=true;
+  try{
+    await enableAudio();
+    if(generation!==transportGeneration)return;
+    beat=true;beatPending=false;step=0;next=ac.currentTime+.025;tick();timer=setInterval(tick,25);
+    $('beat').textContent='■ STOP BEAT';$('beat').setAttribute('aria-pressed','true');
+    status('House beat + 808 bass playing. Mix in the NASA sounds.');
+  }catch(e){if(generation===transportGeneration)stopBeat()}
+};
+$('tempo').oninput=()=>$('bpm-read').textContent=$('tempo').value;
+function adjust(node,value){if(node&&ac)node.gain.setTargetAtTime(value,ac.currentTime,.035)}
+$('level').oninput=()=>adjust(drums,+$('level').value/100);
+$('basslevel').oninput=()=>adjust(bass,+$('basslevel').value/100);
+$('masterlevel').oninput=()=>adjust(master,+$('masterlevel').value/100*.86);
+async function audioBuffer(i,url){
+  if(buffers.has(i))return buffers.get(i);
+  if(pendingBuffers.has(i))return pendingBuffers.get(i);
+  const p=(async()=>{const response=await fetch(url);if(!response.ok)throw Error('File could not be loaded (HTTP '+response.status+').');const raw=await response.arrayBuffer();const decoded=await ac.decodeAudioData(raw);if(!(decoded.duration>0))throw Error('Invalid recording.');buffers.set(i,decoded);return decoded})();
+  pendingBuffers.set(i,p);
+  try{return await p}finally{pendingBuffers.delete(i)}
+}
+function off(i){
+  const v=voices.get(i);if(!v)return;voices.delete(i);
+  try{v.g.gain.setTargetAtTime(0,ac.currentTime,.012);v.s.stop(ac.currentTime+.06)}catch(e){}
+  v.p.classList.remove('active');v.button.textContent='PLAY';v.button.setAttribute('aria-pressed','false')
+}
+function pad(name,url,buffer,unavailable=false){
+  const i=$('pads').children.length,p=document.createElement('div');p.className='pad';p.style.setProperty('--pigment',colors[i%6]);
+  const title=document.createElement('strong');title.textContent=name;
+  const b=document.createElement('button');b.textContent=unavailable?'UNAVAILABLE':'PLAY';b.disabled=unavailable;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Play '+name);
+  const v=document.createElement('input');v.type='range';v.min=0;v.max=100;v.value=75;v.disabled=unavailable;v.setAttribute('aria-label',name+' volume');
+  if(buffer)buffers.set(i,buffer);
+  v.oninput=()=>{if(voices.has(i))adjust(voices.get(i).g,+v.value/100)};
+  b.onclick=async()=>{
+    if(voices.has(i)){off(i);return}
+    const generation=transportGeneration;b.disabled=true;b.textContent='LOADING';
+    try{
+      await enableAudio();const decoded=await audioBuffer(i,url);
+      if(generation!==transportGeneration){b.textContent='PLAY';return}
+      const s=ac.createBufferSource(),g=ac.createGain();
+      s.buffer=decoded;s.loop=$('loop').checked;g.gain.value=0;
+      s.connect(g);g.connect(mix);g.gain.setTargetAtTime(+v.value/100,ac.currentTime,.012);
+      voices.set(i,{s,g,p,button:b});
+      s.onended=()=>{try{s.disconnect();g.disconnect()}catch(e){}if(voices.get(i)?.s===s){voices.delete(i);p.classList.remove('active');b.textContent='PLAY';b.setAttribute('aria-pressed','false')}};
+      s.start();p.classList.add('active');b.textContent='STOP';b.setAttribute('aria-pressed','true');status(name+' playing — original recording');
+    }catch(e){status(name+': '+e.message);b.textContent='RETRY'}finally{b.disabled=false}
+  };
+  p.append(title,v,b);$('pads').append(p)
+}
+sources.forEach(n=>pad(n,'assets/audio/nasa/'+n.toLowerCase()+'.mp3',null,n==='VOYAGER'));
+$('loop').onchange=()=>voices.forEach(v=>v.s.loop=$('loop').checked);
+$('files').onchange=async e=>{try{await enableAudio();for(const f of e.target.files){try{pad(f.name,'',await ac.decodeAudioData(await f.arrayBuffer()))}catch(e){status('Unsupported audio file')}}}catch(e){status(e.message)}};
+$('record').onclick=async()=>{
+  if(rec?.state==='recording')return;
+  try{
+    await enableAudio();
+    if(typeof MediaRecorder==='undefined')throw Error('Recording is not supported in this browser.');
+    if(!dest){dest=ac.createMediaStreamDestination();master.connect(dest)}
+    chunks=[];
+    let format=['audio/mp4','audio/webm;codecs=opus','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
+    rec=format?new MediaRecorder(dest.stream,{mimeType:format}):new MediaRecorder(dest.stream);
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{take=new Blob(chunks,{type:rec.mimeType});$('save').disabled=$('listen').disabled=!take.size;status(take.size?'Full mix captured':'No audio was captured')};
+    rec.start(1000);start=Date.now();$('record').setAttribute('aria-pressed','true');$('listen').disabled=$('save').disabled=true;
+    clock=setInterval(()=>{let s=Math.floor((Date.now()-start)/1000);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250);status('Recording full mix')
+  }catch(e){status(e.message)}
+};
+$('stop').onclick=()=>{
+  stopBeat();[...voices.keys()].forEach(off);if(player)player.pause();
+  if(rec?.state==='recording')rec.stop();clearInterval(clock);$('record').setAttribute('aria-pressed','false');
+};
+$('listen').onclick=async()=>{if(!take)return;try{if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(take));await player.play();status('Listening to recorded mix')}catch(e){status('Playback unavailable: '+e.message)}};
+$('save').onclick=()=>{if(!take)return;const url=URL.createObjectURL(take),a=document.createElement('a');a.href=url;a.download='FOLEY-WAVE-'+Date.now()+'.'+(take.type.includes('mp4')?'m4a':take.type.includes('ogg')?'ogg':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+let signalData=null,signalSmoothed=0;
+function refreshMeter(){
+  if(analyser&&ac?.state==='running'){
+    if(!signalData||signalData.length!==analyser.fftSize)signalData=new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(signalData);let square=0;
+    for(const x of signalData)square+=x*x;
+    signalSmoothed=Math.max(Math.sqrt(square/signalData.length),signalSmoothed*.83);
+    $('signal').value=Math.min(1,signalSmoothed*3);
+    $('signal-label').textContent=signalSmoothed>.002?'Signal active':'Silent';
+  }else{$('signal').value=0;$('signal-label').textContent='Silent'}
+}
+setInterval(refreshMeter,100);
 // COSMIC: continuous, golden-ratio inward drift. Pre-render material textures once.
 const c=$('visual'),ctx=c.getContext('2d',{alpha:false});
 const palette=['#101014','#007F9D','#E6AC12','#A72C58','#101014','#D94D20','#009CA8'];
