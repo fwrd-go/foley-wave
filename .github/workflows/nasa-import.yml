@@ -22,27 +22,40 @@ jobs:
           set -euo pipefail
           mkdir -p quarantine
           python - <<'PY'
-          import urllib.request,json,urllib.parse
+          import urllib.request, urllib.parse, json, re
+          from html.parser import HTMLParser
           from pathlib import Path
-          queries={'saturn':'Saturn Radio Emissions','voyager':'Interstellar Plasma Sounds','jupiter':'Lightning on Jupiter','enceladus':'Enceladus Sound','kepler':'KIC12268220C','apollo':'Eagle Has Landed'}
+          page='https://www.nasa.gov/historical-sounds/'
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]; self.current=None
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a': self.current=[dict(attrs).get('href',''),'']
+              def handle_data(self,data):
+                  if self.current is not None: self.current[1]+=data
+              def handle_endtag(self,tag):
+                  if tag=='a' and self.current is not None: self.links.append(self.current); self.current=None
+          def get(url,limit):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'FoleyWave/1.0'}),timeout=60) as r:
+                  host=urllib.parse.urlparse(r.url).hostname or ''
+                  if not (host=='nasa.gov' or host.endswith('.nasa.gov')): raise ValueError('Non-NASA host')
+                  data=r.read(limit+1)
+                  if len(data)>limit: raise ValueError('Size limit')
+                  return data
+          parser=Links(); parser.feed(get(page,10000000).decode('utf-8','replace'))
+          patterns={'saturn':'saturn radio emissions','voyager':'interstellar plasma','jupiter':'lightning on jupiter','enceladus':'enceladus sound','kepler':'kic12268220c','apollo':'eagle has landed'}
           manifest={}
-          for name,q in queries.items():
-              try:
-                  url='https://images-api.nasa.gov/search?'+urllib.parse.urlencode({'q':q,'media_type':'audio'})
-                  data=json.load(urllib.request.urlopen(url,timeout=30))
-                  for item in data['collection']['items'][:5]:
-                      assets=json.load(urllib.request.urlopen(item['href'],timeout=30))
-                      candidates=[a for a in assets if urllib.parse.urlparse(a).scheme=='https' and (urllib.parse.urlparse(a).hostname or '').endswith('.nasa.gov') and urllib.parse.urlparse(a).path.lower().endswith(('.mp3','.wav'))]
-                      if not candidates: continue
-                      with urllib.request.urlopen(candidates[0],timeout=60) as r:
-                          if not (urllib.parse.urlparse(r.url).hostname or '').endswith('.nasa.gov'): raise ValueError('Unexpected host')
-                          b=r.read(50000001)
-                      if len(b)>50000000: raise ValueError('Too large')
-                      Path('quarantine/'+name+'.raw').write_bytes(b)
-                      manifest[name]={'source':candidates[0],'metadata':item['data'],'rights_review':'pending'}
+          for name,pattern in patterns.items():
+              for href,label in parser.links:
+                  url=urllib.parse.urljoin(page,href)
+                  if pattern not in label.lower() or not urllib.parse.urlparse(url).path.lower().endswith(('.mp3','.wav')): continue
+                  try:
+                      Path('quarantine/'+name+'.raw').write_bytes(get(url,50000000))
+                      manifest[name]={'source':url,'listing':page,'label':label,'rights_review':'pending'}
                       break
-              except Exception as e: print(name,e)
+                  except Exception as e: print(name,e)
+              if name not in manifest: print('UNAVAILABLE:',name)
           Path('quarantine/sources.json').write_text(json.dumps(manifest,indent=2))
+          if not manifest: raise SystemExit('No matching downloadable official recordings found')
           PY
           shopt -s nullglob
           for f in quarantine/*.raw; do
