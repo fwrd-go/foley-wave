@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Flowing stream",
+    "asset": "assets/stream.mp3",
+    "artist": "Dirtslayer",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Hemlock_stream.ogg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/32/Hemlock_stream.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "547b822b715fd83544fc0f156f719ed54967c761",
+    "changes": "Audio extracted as needed, high-pass filtered, loudness normalized, duration limited to 45 seconds, encoded to MP3; metadata stripped"
+  },
+  {
+    "name": "Soft rain",
+    "asset": "assets/rain.mp3",
+    "artist": "ezwa",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Rain_(1).ogg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Rain_%281%29.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "893284b4d41ea06c68133e46f12af29b506ea640",
+    "changes": "Audio extracted as needed, high-pass filtered, loudness normalized, duration limited to 45 seconds, encoded to MP3; metadata stripped"
+  },
+  {
+    "name": "Canada goose (flyover)",
+    "asset": "assets/goose.mp3",
+    "artist": "Extemporalist",
+    "license": "CC0",
+    "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Low_flyover_by_five_Canadian_Geese.flac",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Low_flyover_by_five_Canadian_Geese.flac?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "fc15b84c7d9fdf5573bfe3d63af80d919a5c7b9e",
+    "changes": "Audio extracted as needed, high-pass filtered, loudness normalized, duration limited to 45 seconds, encoded to MP3; metadata stripped"
+  },
+  {
+    "name": "Red-winged blackbird",
+    "asset": "assets/blackbird.mp3",
+    "artist": "G. McGrane",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Red-winged_Blackbird.ogg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Red-winged_Blackbird.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "9a50ea980db3e4cf3b9e23138a5ba6626cef7712",
+    "changes": "Audio extracted as needed, high-pass filtered, loudness normalized, duration limited to 45 seconds, encoded to MP3; metadata stripped"
+  },
+  {
+    "name": "Song sparrow",
+    "asset": "assets/sparrow.mp3",
+    "artist": "C. E. Price",
+    "license": "Public Domain",
+    "licenseURL": "https://web.archive.org/web/20230926203737/https://creativecommons.org/licenses/publicdomain/",
+    "page": "https://commons.wikimedia.org/wiki/File:Melospiza_melodia_singing.ogv",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Melospiza_melodia_singing.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "98653b97aa4ab815aaebff64391a2ec2725b809f",
+    "changes": "Audio extracted as needed, high-pass filtered, loudness normalized, duration limited to 45 seconds, encoded to MP3; metadata stripped"
+  },
+  {
+    "name": "Birdsong field recording",
+    "asset": "assets/chorus.mp3",
+    "artist": "jc",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Bird_singing.ogg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/42/Bird_singing.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "d8edf48264c638b521f005e120b9040e48ccbd44",
+    "changes": "Audio extracted as needed, high-pass filtered, loudness normalized, duration limited to 45 seconds, encoded to MP3; metadata stripped"
+  },
+  {
+    "name": "Wetland sunrise",
+    "asset": "assets/water.jpg",
+    "artist": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Sunrise_over_still_waters_(37290535836).jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Sunrise_over_still_waters_%2837290535836%29.jpg/1280px-Sunrise_over_still_waters_%2837290535836%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source_sha1": "95195cf5a7303c0b2ade22ea68c090ff0c416af7",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Marsh twilight",
+    "asset": "assets/marsh.jpg",
+    "artist": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Marsh_sunrise_in_Missiouri_(30808367056).jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Marsh_sunrise_in_Missiouri_%2830808367056%29.jpg/1280px-Marsh_sunrise_in_Missiouri_%2830808367056%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source_sha1": "904e2ecbed2281bfd64f5ff1c3208a135b5944c1",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Meadow and sky",
+    "asset": "assets/meadow.jpg",
+    "artist": "danfador (Pixabay)",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Meadow-338211.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Meadow-338211.jpg/1280px-Meadow-338211.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source_sha1": "3779fb69891ada2ea1d3108f40183a1dc4e2ac0a",
+    "changes": "Resized and metadata stripped"
+  }
+]
