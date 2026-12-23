@@ -90,7 +90,7 @@ linear-gradient(135deg,#4c5d56 0%,#333b32 40%,#242923 68%,#5c5141 100%)}
 'use strict';
 const $=id=>document.getElementById(id), TAU=2*Math.PI, PHI=(Math.sqrt(5)+1)/2;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));const approach=(v,t,dt,tau)=>v+(t-v)*(1-Math.exp(-dt/tau));
-const library=[{name:'Saturn',color:'#c3a470',rgb:[195,164,112],level:58},{name:'Jupiter',color:'#b57562',rgb:[181,117,98],level:43},{name:'Enceladus',color:'#7c9b93',rgb:[124,155,147],level:59},{name:'Kepler',color:'#aaa67d',rgb:[170,166,125],level:58},{name:'Apollo',color:'#dbd0b6',rgb:[219,208,182],level:68,oneShot:true}];
+const library=[{name:'Saturn',color:'#c3a470',rgb:[195,164,112],level:58},{name:'Jupiter',color:'#b57562',rgb:[181,117,98],level:43},{name:'Enceladus',color:'#7c9b93',rgb:[124,155,147],level:59},{name:'Kepler',color:'#aaa67d',rgb:[170,166,125],level:58},{name:'Chorus',color:'#9da991',rgb:[157,169,145],level:44},{name:'Whistler',color:'#a9839c',rgb:[169,131,156],level:38},{name:'Hiss',color:'#b4b5a1',rgb:[180,181,161],level:32},{name:'Europa',color:'#92a9b4',rgb:[146,169,180],level:43},{name:'Juno',color:'#c89073',rgb:[200,144,115],level:38},{name:'Apollo',color:'#dbd0b6',rgb:[219,208,182],level:68,oneShot:true}];
 let ac,mix,master,analyser,destination,unlockPending=null,bedBus,bedRunning=false,bedPending=false,bedGeneration=0,bedTimer=null,bedNext=0,bedIndex=0,bedNodes=new Set(),rec,recChunks=[],take,recClock,recStart,player,playerNode,playerURL,recordPending=false;
 let sampleBus,fxDry,fxWet,warbleDelay,warbleWet,warbleLFO,warbleDepth,echoDelay,echoFilter,echoFeedback,echoWet,warpMix,fxSilenced=false;
 let fxX=0,fxY=0;
