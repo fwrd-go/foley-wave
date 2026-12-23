@@ -151,7 +151,7 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 <details class="tunnel-settings"><summary><span>TUNNEL / COLOR</span><span class="summary-hint">INTENSITY · BLEND · LOCK</span><span class="summary-icon" aria-hidden="true">+</span></summary><section class="visual-deck" aria-label="Tunnel controls">
 <div class="visual-control">
 <div class="visual-heading"><label for="motion-intensity">MOTION INTENSITY</label></div>
-<div class="motion-row"><label><input type="range" id="motion-intensity" min="0" max="180" step="5" value="100" aria-label="Tunnel motion intensity"><output id="motion-read" for="motion-intensity">100%</output></label><button type="button" class="visual-button" id="lock-tunnel" aria-pressed="false">LOCK TUNNEL</button></div>
+<div class="motion-row"><label><input type="range" id="motion-intensity" min="0" max="180" step="5" value="30" aria-label="Tunnel motion intensity"><output id="motion-read" for="motion-intensity">30%</output></label><button type="button" class="visual-button" id="lock-tunnel" aria-pressed="false">LOCK TUNNEL</button></div>
 </div>
 <div class="visual-control">
 <div class="visual-heading"><label for="color-balance">COLOR BLEND</label><div class="mode-group" role="group" aria-label="Tunnel color mode"><button type="button" class="visual-button" id="auto-colors" aria-pressed="true">AUTO</button><button type="button" class="visual-button" id="custom-colors" aria-pressed="false">CUSTOM</button></div></div>
@@ -354,7 +354,7 @@ $('save').onclick=()=>{if(!take)return;const url=URL.createObjectURL(take),a=doc
 const canvas=$('visual'),ctx=canvas.getContext('2d',{alpha:false});const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 let W=0,H=0,travel=0,last=0,energy=0,low=0,mid=0,high=0,transient=0,slowEnergy=0,speed=0,bank=0,twist=0,steerX=0,steerY=0,touchX=0,touchY=0,dragging=false,tint=[161,122,245],lastMeter=0;
 // Only visual state is new; the validated recordings and mixer above are unchanged.
-let motionLocked=reduced.matches, motionIntensity=1, customColors=false, paletteA=[161,122,245],paletteB=[67,205,177],blendAmount=.5,paletteRange=1;
+let motionLocked=reduced.matches, motionIntensity=.30, customColors=false, paletteA=[161,122,245],paletteB=[67,205,177],blendAmount=.5,paletteRange=1;
 let viewEnergy=0,viewLow=0,viewHigh=0,viewTransient=0,viewMid=0;
 const rgbFromHex=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const hexFromRgb=rgb=>'#'+rgb.map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('');
@@ -432,8 +432,9 @@ function draw(now){requestAnimationFrame(draw);if(!W||!H)return;const dt=last?cl
     viewEnergy=approach(viewEnergy,energy*reaction,dt,.16);viewLow=approach(viewLow,low*reaction,dt,.16);
     viewMid=approach(viewMid,mid*reaction,dt,.16);viewHigh=approach(viewHigh,high*reaction,dt,.16);viewTransient=approach(viewTransient,transient*reaction,dt,.16);
     steerX=approach(steerX,touchX,dt,.28);steerY=approach(steerY,touchY,dt,.28);
-    const targetSpeed=(.17+viewEnergy*5.2+viewLow*2.8+viewTransient*2+visualImpulse*2.2)*motionIntensity;
-    speed=approach(speed,targetSpeed,dt,.28);travel+=speed*dt;
+    // The slider sets overall intensity; the actual mix gradually builds the flight speed.
+    const targetSpeed=(.17+energy*5.2+low*2.8+transient*2+visualImpulse*2.2)*motionIntensity;
+    speed=approach(speed,targetSpeed,dt,targetSpeed>speed?.65:.95);travel+=speed*dt;
     const curve=tangent(travel+2)[0]-tangent(travel-1)[0];
     bank=approach(bank,-curve*1.7+Math.sin(travel*.21)*.42+viewMid*.27*Math.sin(travel*.65)+steerX*.92,dt,.38/Math.max(.25,motionIntensity));
     twist+=dt*(.025+viewEnergy*.62+viewHigh*.65+visualImpulse*.27+steerX*.55)*motionIntensity;
