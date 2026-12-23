@@ -1,0 +1,75 @@
+name: NASA expansion validation
+on:
+  push:
+    branches: [cosmic-nasa-expansion]
+    paths: ['.github/workflows/nasa-expansion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quarantine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Initialize ClamAV and ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          clamscan --version
+      - name: Download official recordings into quarantine, scan and decode
+        run: |
+          set -euo pipefail
+          mkdir -p quarantine
+          python - <<'PY'
+          import urllib.request, urllib.parse, json, hashlib, subprocess, concurrent.futures
+          from pathlib import Path
+          sources = json.loads("{\"chorus\":{\"title\":\"Chorus plasma waves\",\"source\":\"https://www.nasa.gov/wp-content/uploads/2022/02/plasmawaves-chorus.mp3\",\"listing\":\"https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/\",\"credit\":\"NASA/University of Iowa (EMFISIS / Van Allen Probes)\",\"usage_note\":\"NASA media usage guidelines; University of Iowa Space Audio attribution guidance.\"},\"whistler\":{\"title\":\"Whistler waves\",\"source\":\"https://www.nasa.gov/wp-content/uploads/2017/07/whistler.mp3\",\"listing\":\"https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/\",\"credit\":\"NASA/University of Iowa (EMFISIS / Van Allen Probes)\",\"usage_note\":\"NASA media usage guidelines; University of Iowa Space Audio attribution guidance.\"},\"hiss\":{\"title\":\"Plasmaspheric hiss\",\"source\":\"https://www.nasa.gov/wp-content/uploads/2017/07/hiss.wav\",\"listing\":\"https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/\",\"credit\":\"NASA/University of Iowa (Polar mission)\",\"usage_note\":\"NASA media usage guidelines; University of Iowa Space Audio attribution guidance.\"},\"europa\":{\"title\":\"Juno Waves audio from Europa flyby\",\"source\":\"https://space.physics.uiowa.edu/plasma-wave/juno/audio/202209/jno-E45-LFRH-22-272-0836-1006-1st-try-Matlab-modified.wav\",\"listing\":\"https://space.physics.uiowa.edu/plasma-wave/juno/audio/202209/jno-E45-LFRH-Europa-fuh-22-272-0836-1006-blk.html\",\"credit\":\"NASA/JPL-Caltech/SwRI/University of Iowa\",\"usage_note\":\"Source page states Creative Commons Attribution 3.0 Unported; https://creativecommons.org/licenses/by/3.0/\"},\"juno\":{\"title\":\"Musical tones from Juno Waves Perijove 4\",\"source\":\"https://space.physics.uiowa.edu/plasma-wave/juno/audio/201702/jno-PJ4-Elo-17-033-1248-1250-slow.wav\",\"listing\":\"https://space.physics.uiowa.edu/plasma-wave/juno/audio/201702/jno-PJ4-nearEQ-plasmafreq-17-033-1246-1250-blk.html\",\"credit\":\"NASA/JPL-Caltech/SwRI/University of Iowa\",\"usage_note\":\"Source page states Creative Commons Attribution 3.0 Unported; https://creativecommons.org/licenses/by/3.0/\"}}")
+          q = Path('quarantine'); q.mkdir(exist_ok=True)
+          allowed = {'www.nasa.gov','nasa.gov','space.physics.uiowa.edu'}
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def run(args): return subprocess.run(args,check=True,capture_output=True,text=True,timeout=90).stdout
+          def download(item):
+              name, info = item
+              raw=q/(name+'.raw'); out=q/(name+'.mp3')
+              result = {**info,'status':'rejected'}
+              try:
+                  req=urllib.request.Request(info['source'],headers={'User-Agent':'FoleyWave/2.0 (research audio validation)'})
+                  with urllib.request.urlopen(req,timeout=45) as resp:
+                      u=urllib.parse.urlparse(resp.url)
+                      if u.scheme!='https' or u.hostname not in allowed: raise ValueError('unexpected final source host')
+                      data=resp.read(30000001)
+                      if len(data)>30000000 or len(data)<128: raise ValueError('invalid download size')
+                  raw.write_bytes(data)
+                  result['original_sha256']=sha(raw)
+                  result['download_bytes']=len(data)
+                  run(['clamscan','--no-summary',str(raw)])
+                  result['original_scan']='ClamAV 0 (no detection)'
+                  raw_probe=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(raw)]))
+                  if not any(s['codec_type']=='audio' for s in raw_probe['streams']): raise ValueError('no audio stream')
+                  run(['ffmpeg','-nostdin','-v','error','-y','-i',str(raw),'-map','0:a:0','-vn','-map_metadata','-1','-map_chapters','-1','-c:a','libmp3lame','-b:a','160k',str(out)])
+                  run(['clamscan','--no-summary',str(out)])
+                  result['output_scan']='ClamAV 0 (no detection)'
+                  probe=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(out)]))
+                  if len(probe['streams'])!=1 or probe['streams'][0]['codec_name']!='mp3' or float(probe['format']['duration'])<=0: raise ValueError('invalid output')
+                  run(['ffmpeg','-nostdin','-v','error','-i',str(out),'-f','null','-'])
+                  result.update(status='validated',file=out.name,sha256=sha(out),duration_seconds=float(probe['format']['duration']),encoding='MP3 re-encoded from authentic archive recording; metadata and nonaudio streams stripped',decoded=True)
+                  print('VALIDATED',name,result['duration_seconds'],result['sha256'],flush=True)
+              except Exception as exc:
+                  out.unlink(missing_ok=True)
+                  result['error']=str(exc)[:700];print('REJECTED',name,result['error'],flush=True)
+              finally: raw.unlink(missing_ok=True)
+              return name,result
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              results=dict(pool.map(download,sources.items()))
+          (q/'validation.json').write_text(json.dumps({'validated_at':'2026-12-23','recordings':results},indent=2))
+          if not any(item['status']=='validated' for item in results.values()): raise SystemExit('No candidate passed validation')
+          PY
+      - name: Upload validation report and passed audio only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nasa-expansion-quarantine
+          path: quarantine/
+          if-no-files-found: warn
