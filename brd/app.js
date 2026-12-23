@@ -2,14 +2,14 @@
 const $=id=>document.getElementById(id);
 const app=$('experience'),status=$('status'),play=$('play'),mixer=$('mixer');
 const definitions=[
- {id:'stream',name:'Flowing stream',bed:true,level:60,active:true,mode:'loop'},
+ {id:'stream',name:'Gentle stream',file:'stream-soft.mp3',bed:true,level:60,active:false,mode:'loop'},
  {id:'rain',name:'Soft rain',bed:true,level:28,active:false,mode:'loop'},
  {id:'goose',name:'Canada goose',bed:false,level:18,active:false,mode:'trigger'},
  {id:'blackbird',name:'Red-winged blackbird',bed:false,level:22,active:false,mode:'loop'},
  {id:'sparrow',name:'Song sparrow',bed:false,level:20,active:false,mode:'loop'},
  {id:'chorus',name:'Birdsong field',bed:true,level:32,active:false,mode:'loop'},
- {id:'loon',name:'Common loon',bed:false,level:25,active:true,mode:'loop'},
- {id:'looncall',name:'Loon solo',bed:false,level:21,active:false,mode:'trigger'},
+ {id:'loon',name:'Common loon',bed:false,level:14,active:false,mode:'loop'},
+ {id:'looncall',name:'Single loon call',bed:false,level:14,active:false,mode:'trigger'},
  {id:'ravenmaine',name:'Acadia raven',bed:false,level:16,active:false,mode:'trigger'},
  {id:'surf',name:'Gentle surf',bed:true,level:55,active:false,mode:'loop'},
  {id:'gull',name:'Herring gull',bed:false,level:18,active:false,mode:'trigger'},
@@ -21,209 +21,260 @@ const definitions=[
  {id:'forest_rain',name:'Forest rain',bed:true,level:55,active:false,mode:'loop'},
  {id:'iceberg',name:'Singing iceberg',bed:true,level:15,active:false,mode:'loop'}
 ];
-const channels=new Map(definitions.map(d=>[d.id,{...d,echo:0,buffer:null,loading:null,loadFailed:false,voices:new Set(),timer:null,graph:null,nextFade:0}]));
-let ctx,master,analyser,recordDest,running=false,starting=false,selected='loon',habitat='maine',phase='dawn',showAll=false;
-let mediaRecorder=null,recordChunks=[],recordStarted=0,recordTicker=null,downloadUrl=null,creditsDownloadUrl=null,recordedSounds=new Set();
-let locked=matchMedia('(prefers-reduced-motion: reduce)').matches,intensity=30;
-const order=['tropical','desert','coast','earth','water','maine','forest','ice'];
-const habitatDefaults={
- tropical:['tropical'],desert:['desertraven'],coast:['surf','shorebirds'],earth:['chorus','sparrow'],
- water:['stream','blackbird'],maine:['stream','loon'],forest:['forest_rain'],ice:['iceberg']
-};
-const habitatStates={};
 const placeInfo={
  tropical:{label:'TROPICAL FOREST',scene:'Tropics.',short:'Tropics',image:'rainforest.jpg',birdIds:['piha','tropical'],sounds:['tropical','piha','rain','stream'],alt:'Sunlight and dense tropical leaves in El Yunque, Puerto Rico'},
- desert:{label:'SONORAN DESERT',scene:'Desert.',short:'Desert',image:'desert.jpg',birdIds:['desertraven','chorus'],sounds:['desertraven','chorus','woodpecker'],alt:'Open sky, saguaro cactus and distant Sonoran Desert mountains'},
+ desert:{label:'SONORAN DESERT',scene:'Desert.',short:'Desert',image:'desert.jpg',birdIds:['desertraven','chorus'],sounds:['stream','rain','desertraven','woodpecker'],alt:'Open sky, saguaro cactus and distant Sonoran Desert mountains'},
  coast:{label:'COAST',scene:'Seacoast.',short:'Coast',image:'coast.jpg',birdIds:['gull','shorebirds'],sounds:['surf','gull','shorebirds','goose'],alt:'Rocky coastal shoreline and ocean'},
  earth:{label:'MEADOW',scene:'Meadow.',short:'Meadow',image:'meadow.jpg',birdIds:['sparrow','chorus'],sounds:['chorus','sparrow','rain','stream'],alt:'A tree and golden meadow under a wide morning sky'},
  water:{label:'WETLAND',scene:'Wetland.',short:'Wetland',image:'water.jpg',birdIds:['goose','blackbird'],sounds:['stream','rain','goose','blackbird','chorus'],alt:'Sunrise over a still lake at an Indiana wildlife refuge'},
- maine:{label:'MAINE LAKES',scene:'Maine lakes.',short:'Maine lakes',image:'maine.jpg',birdIds:['loon','looncall'],sounds:['stream','loon','looncall','ravenmaine','rain','blackbird'],alt:'Jordan Pond at sunset, Acadia National Park, Maine'},
+ maine:{label:'MAINE LAKES',scene:'Maine lakes.',short:'Maine lakes',image:'maine.jpg',birdIds:['loon','looncall'],sounds:['stream','forest_rain','rain','looncall','loon','ravenmaine'],alt:'Jordan Pond at sunset, Acadia National Park, Maine'},
  forest:{label:'REDWOOD FOREST',scene:'Redwoods.',short:'Redwoods',image:'redwoods.jpg',birdIds:['woodpecker','forest_rain'],sounds:['forest_rain','woodpecker','stream','rain','chorus'],alt:'Fog between towering California redwoods and lush forest plants'},
  ice:{label:'ICE REALM',scene:'Ice realm.',short:'Ice',image:'glacier.jpg',birdIds:['iceberg','stream'],sounds:['iceberg','stream','shorebirds'],alt:'Blue glacial ice in Pedersen Lagoon at Kenai Fjords, Alaska'}
 };
-let backdropToken=0,backdropFile='maine.jpg';
-function sceneImage(){return habitat==='water'&&phase==='dusk'?'marsh.jpg':placeInfo[habitat].image}
-function updateLandscape(){
- const file=sceneImage();const token=++backdropToken;if(file===backdropFile)return;const img=new Image();
- const next='assets/'+file;
- img.onload=()=>{
-  if(token!==backdropToken)return;
-  const fade=$('landscapeFade');fade.style.transition='none';fade.style.backgroundImage='url("assets/'+backdropFile+'")';fade.style.opacity='1';
-  $('landscape').style.backgroundImage='url("'+next+'")';backdropFile=file;
-  void fade.offsetWidth;
-  fade.style.transition='opacity 1.15s ease';fade.style.opacity='0';
- };
- img.onerror=()=>message('Landscape image could not load.');img.src=next;
-}
-const phaseInfo={dawn:['06:00','DAWN CHORUS'],day:['12:00','MIDDAY'],dusk:['19:30','EVENING CHORUS'],night:['23:00','NIGHTFALL']};
+const order=['tropical','desert','coast','earth','water','maine','forest','ice'];
+const channels=new Map(definitions.map(d=>[d.id,{...d,active:false,echo:0,spacing:0,buffer:null,seamless:null,loading:null,loadFailed:false,voices:new Set(),timer:null,graph:null,epoch:0,pending:false}]));
+let ctx,master,analyser,recordDest,running=false,starting=false,selected='stream',habitat='maine',phase='dawn',showAll=true;
+let mediaRecorder=null,recordChunks=[],recordStarted=0,recordTicker=null,downloadUrl=null,creditsDownloadUrl=null,recordedSounds=new Set();
+let locked=matchMedia('(prefers-reduced-motion: reduce)').matches,intensity=30,currentName='Still water',currentPreset='still';
+const phases={dawn:'06:00',day:'12:00',dusk:'19:30',night:'23:00'};
+const presets=[
+ {id:'still',name:'Still water',hint:'Maine · gentle water, distant loon',habitat:'maine',phase:'dawn',layers:{stream:60,looncall:14}},
+ {id:'rain',name:'Under the canopy',hint:'Redwoods · soft forest rain',habitat:'forest',phase:'day',layers:{forest_rain:60,woodpecker:10}},
+ {id:'shore',name:'Coastal drift',hint:'Seacoast · surf, distant gull',habitat:'coast',phase:'dusk',layers:{surf:48,shorebirds:13}},
+ {id:'tropics',name:'Tropical shade',hint:'Rainforest · soft birdsong',habitat:'tropical',phase:'day',layers:{tropical:45,rain:16}},
+ {id:'desert',name:'Open sky',hint:'Desert · sparse canyon raven',habitat:'desert',phase:'dusk',layers:{desertraven:17}},
+ {id:'meadow',name:'Golden hour',hint:'Meadow · distant field chorus',habitat:'earth',phase:'dusk',layers:{chorus:37,sparrow:12}},
+ {id:'wetland',name:'Quiet marsh',hint:'Wetland · water, blackbird',habitat:'water',phase:'dawn',layers:{stream:52,blackbird:14}},
+ {id:'ice',name:'Icefield',hint:'Ice · low, subtle resonance',habitat:'ice',phase:'night',layers:{iceberg:23}}
+];
+const storageKey='foley.brd.spine.v1';
+const clamp=(x,fallback=0,min=0,max=100)=>Number.isFinite(Number(x))?Math.round(Math.max(min,Math.min(max,Number(x)))):fallback;
+let saved=[],storageUsable=true,restored=false;
 function message(msg){status.textContent=msg}
 function audioSupported(){return Boolean(window.AudioContext||window.webkitAudioContext)}
+function snapshot(){return {name:currentName,preset:currentPreset,habitat,phase,locked,intensity,channels:Object.fromEntries([...channels.values()].map(c=>[c.id,{active:c.active,level:c.level,echo:c.echo,spacing:c.spacing}]))}}
+function validSnapshot(s){return s&&Object.hasOwn(placeInfo,s.habitat)&&Object.hasOwn(phases,s.phase)&&s.channels&&typeof s.channels==='object'}
+function loadStorage(){
+ try{const raw=localStorage.getItem(storageKey);if(!raw)return null;const parsed=JSON.parse(raw);
+ saved=Array.isArray(parsed.saved)?parsed.saved.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&validSnapshot(x.mix)).slice(0,40):[];
+ return validSnapshot(parsed.last)?parsed.last:null;
+ }catch{storageUsable=false;return null}
+}
+function persist(report=false){
+ try{localStorage.setItem(storageKey,JSON.stringify({last:snapshot(),saved}));storageUsable=true;return true}
+ catch{storageUsable=false;if(report)message('This browser could not save your mix.');return false}
+}
+function modified(){currentPreset=null;persist()}
+function fromPreset(p){return {name:p.name,preset:p.id,habitat:p.habitat,phase:p.phase,locked,intensity,channels:Object.fromEntries(definitions.map(d=>[d.id,{active:Object.hasOwn(p.layers,d.id),level:p.layers[d.id]??d.level,echo:0,spacing:0}]))}}
+function applySnapshot(s,persistChanges=true){
+ if(!validSnapshot(s))return;
+ currentName=String(s.name||'Your mix').slice(0,40);currentPreset=typeof s.preset==='string'?s.preset:null;
+ phase=s.phase;habitat=s.habitat;intensity=clamp(s.intensity,30);locked=Boolean(s.locked)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const c of channels.values()){
+  const v=s.channels[c.id]||{};const was=c.active;c.active=Boolean(v.active);c.level=clamp(v.level,c.level);c.echo=clamp(v.echo);c.spacing=clamp(v.spacing,0,0,2);setLevels(c);
+  if(was&&!c.active)clearChannel(c,1.1);
+  if(c.active&&running&&!was)loop(c,true);
+ }
+ selected=placeInfo[habitat].sounds[0];renderLandscape();render();
+ if(persistChanges)persist();
+}
+let backdropToken=0,backdropFile='maine.jpg';
+function updateLandscape(){
+ const file=habitat==='water'&&phase==='dusk'?'marsh.jpg':placeInfo[habitat].image;
+ const token=++backdropToken;if(file===backdropFile)return;
+ const next='assets/'+file,img=new Image();
+ img.onload=()=>{if(token!==backdropToken)return;
+ const fade=$('landscapeFade');fade.style.transition='none';fade.style.backgroundImage='url("assets/'+backdropFile+'")';fade.style.opacity='1';
+ $('landscape').style.backgroundImage='url("'+next+'")';backdropFile=file;void fade.offsetWidth;
+ fade.style.transition='opacity 1.15s ease';fade.style.opacity='0'};
+ img.onerror=()=>message('Landscape image could not load.');img.src=next;
+}
+function renderLandscape(){
+ const info=placeInfo[habitat];app.dataset.habitat=habitat;app.dataset.phase=phase;
+ $('habitatName').textContent=info.label;$('clock').textContent=phases[phase];$('landscape').setAttribute('aria-label',info.alt);
+ $('climateValue').textContent=info.short;$('climateDial').value=order.indexOf(habitat);$('climateDial').setAttribute('aria-valuetext',info.short);
+ document.querySelectorAll('.timebar button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.phase===phase)));
+ updateLandscape();
+}
 function initialize(){
  if(ctx)return;
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)throw new Error('Audio is not supported in this browser.');
- ctx=new AC();
- master=ctx.createGain();master.gain.value=.8;
- const limiter=ctx.createDynamicsCompressor();
- limiter.threshold.value=-10;limiter.knee.value=16;limiter.ratio.value=6;limiter.attack.value=.006;limiter.release.value=.22;
- analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.85;
+ ctx=new AC();master=ctx.createGain();master.gain.value=.9;
+ const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.knee.value=18;limiter.ratio.value=5;limiter.attack.value=.025;limiter.release.value=.45;
+ analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.88;
  master.connect(limiter);limiter.connect(analyser);analyser.connect(ctx.destination);
  if(ctx.createMediaStreamDestination){recordDest=ctx.createMediaStreamDestination();analyser.connect(recordDest)}
  for(const c of channels.values()){
-   const level=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),wet=ctx.createGain(),lowpass=ctx.createBiquadFilter();
-   lowpass.type='lowpass';lowpass.frequency.value=3200;delay.delayTime.value=.36;dry.gain.value=1;feedback.gain.value=.24;wet.gain.value=0;
-   level.connect(dry);dry.connect(master);level.connect(delay);delay.connect(lowpass);lowpass.connect(wet);wet.connect(master);lowpass.connect(feedback);feedback.connect(delay);
-   c.graph={level,wet,feedback};setLevels(c);
+  const level=ctx.createGain(),filter=ctx.createBiquadFilter(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),wet=ctx.createGain(),lowpass=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=c.id==='surf'?1400:c.id==='iceberg'?1100:c.bed?3600:3200;filter.Q.value=.45;
+  lowpass.type='lowpass';lowpass.frequency.value=2200;delay.delayTime.value=.48;dry.gain.value=1;feedback.gain.value=.18;wet.gain.value=0;
+  level.connect(filter);filter.connect(dry);dry.connect(master);filter.connect(delay);delay.connect(lowpass);lowpass.connect(wet);wet.connect(master);lowpass.connect(feedback);feedback.connect(delay);
+  c.graph={level,wet,feedback};setLevels(c);
  }
  ctx.addEventListener('statechange',()=>{if(running&&ctx.state==='interrupted')message('Audio interrupted. Tap Pause, then Resume.');});
 }
 function setLevels(c){
  if(!c.graph)return;
- c.graph.level.gain.setTargetAtTime(c.level/100,ctx.currentTime,.06);
- c.graph.wet.gain.setTargetAtTime(c.echo/100*.55,ctx.currentTime,.08);
- c.graph.feedback.gain.setTargetAtTime(.18+c.echo/100*.32,ctx.currentTime,.08);
+ c.graph.level.gain.setTargetAtTime(c.level/100,ctx.currentTime,.12);
+ c.graph.wet.gain.setTargetAtTime(c.echo/100*.36,ctx.currentTime,.12);
+ c.graph.feedback.gain.setTargetAtTime(.14+c.echo/100*.25,ctx.currentTime,.12);
+}
+// One sample-accurate circular buffer per ambience layer. Tail and head merge over
+// several seconds, so no timer can introduce a gap at the end of a recording.
+function makeSeamless(b){
+ const fade=Math.min(Math.round(b.sampleRate*2.5),Math.floor(b.length/4)),n=b.length-fade;
+ const out=ctx.createBuffer(b.numberOfChannels,n,b.sampleRate);
+ for(let i=0;i<b.numberOfChannels;i++){
+  const src=b.getChannelData(i),dst=out.getChannelData(i);
+  for(let j=0;j<fade;j++){
+   const u=j/(fade-1||1),a=.5-.5*Math.cos(Math.PI*u);
+   dst[j]=src[n+j]*(1-a)+src[j]*a;
+  }
+  dst.set(src.subarray(fade,n),fade);
+ }
+ return out;
 }
 async function ensureBuffer(c){
- if(c.buffer)return c.buffer;
- if(c.loading)return c.loading;
- c.loading=(async()=>{
-   const r=await fetch('assets/'+c.id+'.mp3',{cache:'force-cache'});
-   if(!r.ok)throw new Error(c.name+' could not load (HTTP '+r.status+').');
-   const data=await r.arrayBuffer();
-   const value=await ctx.decodeAudioData(data);
-   if(!value||!value.duration||value.duration<.1)throw new Error('Invalid audio: '+c.name);
-   c.buffer=value;c.loadFailed=false;return value;
- })();
+ if(c.buffer)return c.buffer;if(c.loading)return c.loading;
+ c.loading=(async()=>{const r=await fetch('assets/'+(c.file||c.id+'.mp3'),{cache:'force-cache'});
+ if(!r.ok)throw Error(c.name+' could not load (HTTP '+r.status+').');
+ const b=await ctx.decodeAudioData(await r.arrayBuffer());
+ if(!b||b.duration<.1)throw Error('Invalid audio: '+c.name);
+ c.buffer=b;if(c.bed)c.seamless=makeSeamless(b);c.loadFailed=false;return b})();
  try{return await c.loading}catch(e){c.loadFailed=true;throw e}finally{c.loading=null}
 }
-function voice(c,fade=true){
- if(!running||!c.buffer)return;
- const node=ctx.createBufferSource(),env=ctx.createGain(),now=ctx.currentTime+.015,dur=c.buffer.duration;
- node.buffer=c.buffer;node.connect(env);env.connect(c.graph.level);
- let edge=fade?Math.min(c.nextFade|| (c.bed ? .65 : .12),dur/4):.025;c.nextFade=0;
+function voice(c){
+ if(!running||!c.active||!c.buffer)return;
+ const node=ctx.createBufferSource(),env=ctx.createGain(),now=ctx.currentTime+.025;
+ node.buffer=c.bed?c.seamless:c.buffer;node.loop=c.bed;node.connect(env);env.connect(c.graph.level);
+ const dur=node.buffer.duration,edge=c.bed?1.8:Math.min(.7,dur/4);
  env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(1,now+edge);
- env.gain.setValueAtTime(1,now+Math.max(edge,dur-edge));env.gain.linearRampToValueAtTime(0,now+dur);
- const v={node,env};c.voices.add(v);if(mediaRecorder&&mediaRecorder.state==='recording')recordedSounds.add(c.id);node.onended=()=>{c.voices.delete(v);try{node.disconnect();env.disconnect()}catch{};renderPoints()};
- node.start(now);renderPoints();return dur;
+ if(!c.bed){env.gain.setValueAtTime(1,now+Math.max(edge,dur-edge));env.gain.linearRampToValueAtTime(0,now+dur)}
+ const v={node,env};c.voices.add(v);
+ if(mediaRecorder&&mediaRecorder.state==='recording')recordedSounds.add(c.id);
+ node.onended=()=>{c.voices.delete(v);try{node.disconnect();env.disconnect()}catch{}};
+ node.start(now);return dur;
 }
-function clearChannel(c,fade=.12){
- if(c.timer!==null){clearTimeout(c.timer);c.timer=null}
- if(!ctx)return;
+function clearChannel(c,fade=.8){
+ c.epoch++;c.pending=false;
+ if(c.timer!==null){clearTimeout(c.timer);c.timer=null}if(!ctx)return;
  const t=ctx.currentTime;
- for(const v of c.voices){try{v.env.gain.cancelScheduledValues(t);v.env.gain.setTargetAtTime(0,t,fade/3);v.node.stop(t+fade)}catch{}}
+ for(const v of c.voices){try{v.env.gain.cancelScheduledValues(t);v.env.gain.setTargetAtTime(0,t,Math.max(.03,fade/4));v.node.stop(t+fade)}catch{}}
 }
-async function loop(c){
- if(!running||!c.active||c.mode!=='loop')return;
- if(c.timer!==null)return;
- try{
-   await ensureBuffer(c);
-   if(!running||!c.active||c.mode!=='loop'||c.timer!==null)return;
-   const dur=voice(c);
-   if(!dur)return;
-   const gap=c.bed?-.6:(c.id==='loon'||c.id==='desertraven'?14+Math.random()*18:7+Math.random()*13);
-   c.timer=setTimeout(()=>{c.timer=null;loop(c)},Math.max(250,(dur+gap)*1000));
- }catch(e){c.active=false;c.loadFailed=true;message(e.message);render()}
+function birdGap(c){const ranges=[[32,60],[19,36],[8,18]],r=ranges[c.spacing];return r[0]+Math.random()*(r[1]-r[0])}
+async function loop(c,initial=false){
+ if(!running||!c.active||c.pending||c.timer!==null)return;
+ const epoch=c.epoch;c.pending=true;
+ try{await ensureBuffer(c);if(epoch!==c.epoch)return;c.pending=false;
+ if(!running||!c.active)return;
+ if(initial&&!c.bed){c.timer=setTimeout(()=>{c.timer=null;loop(c)},(5+Math.random()*12)*1000);return}
+ const duration=voice(c);if(duration&&!c.bed)c.timer=setTimeout(()=>{c.timer=null;loop(c)},(duration+birdGap(c))*1000);
+ }catch(e){if(epoch!==c.epoch)return;c.pending=false;c.active=false;c.loadFailed=true;message(e.message);persist();render()}
 }
 async function start(){
- if(running)return true;
- if(starting)return false;
- starting=true;play.textContent='Loading…';play.disabled=true;message('Loading field recordings…');
- try{
-   initialize();await ctx.resume();running=true;
-   const available=await Promise.allSettled([...channels.values()].filter(c=>c.active).map(c=>ensureBuffer(c)));
-   if(!available.some(a=>a.status==='fulfilled')&&[...channels.values()].some(c=>c.active))throw new Error('Sound files could not be loaded. Please try again.');
-   for(const c of channels.values())if(c.active&&c.mode==='loop')loop(c);
-   play.textContent='Pause';message('Tap sounds in the landscape. Open Mix to shape them.');
-   return true;
- }catch(e){running=false;message(e.message||'Unable to start audio.');play.textContent='Start audio';return false}
+ if(running)return true;if(starting)return false;
+ starting=true;play.textContent='Loading…';play.disabled=true;message('Loading your soundscape…');
+ try{initialize();await ctx.resume();running=true;app.dataset.playing='true';
+ const active=[...channels.values()].filter(x=>x.active);
+ const results=await Promise.allSettled(active.map(c=>ensureBuffer(c)));
+ const failures=[];for(let i=0;i<active.length;i++)if(results[i].status==='rejected'){active[i].active=false;failures.push(active[i].name)}
+ if(active.length&&failures.length===active.length)throw Error('Sound files could not load. Turn on a layer and retry.');
+ for(const c of channels.values())if(c.active)loop(c,true);
+ play.textContent='Pause';message(failures.length?'Could not load: '+failures.join(', '):'Your layers will keep looping.');return true;
+ }catch(e){running=false;app.dataset.playing='false';message(e.message||'Unable to start audio.');play.textContent='Start audio';return false}
  finally{starting=false;play.disabled=false;render()}
 }
-function pause(){
- running=false;for(const c of channels.values())clearChannel(c);
- play.textContent='Resume';message('Paused. Resume when you’re ready.');renderPoints();
+function pause(){running=false;app.dataset.playing='false';for(const c of channels.values())clearChannel(c);play.textContent='Resume';message('Paused. Your mix is saved.')}
+play.addEventListener('click',()=>running?pause():start());
+function toggle(id){const c=channels.get(id);selected=id;c.active=!c.active;if(c.active&&running&&!starting)loop(c,true);else if(!c.active)clearChannel(c);modified();render()}
+function setVolume(c,value){c.level=clamp(value,c.level);setLevels(c);modified();syncChannel(c)}
+function syncChannel(c){
+ const tile=$('soundList').querySelector('[data-id="'+c.id+'"]');if(tile){tile.querySelector('small').textContent=c.loadFailed?'Retry available':(c.active?'On':'Off')+' · '+c.level+'%'}
+ for(const el of document.querySelectorAll('.spine-layer[data-id="'+c.id+'"]')){el.querySelector('input').value=c.level;el.querySelector('output').textContent=c.level+'%'}
+ if(c.id===selected){$('volume').value=c.level;$('volumeValue').textContent=c.level+'%'}
 }
-play.addEventListener('click',()=>{if(running)pause();else start()});
-async function trigger(id){
- const c=channels.get(id);
- if(!running&&!(await start()))return;
- try{await ensureBuffer(c);if(running){voice(c);flash(id);message(c.name+' playing');render()}}
- catch(e){message(e.message);render()}
+function createSpineLayer(c){
+ const el=document.createElement('div');el.className='spine-layer';el.dataset.id=c.id;
+ const button=document.createElement('button');button.type='button';
+ const label=document.createElement('span');label.textContent=c.name;
+ const dot=document.createElement('i');dot.className='dot';dot.setAttribute('aria-hidden','true');
+ button.append(label,dot);button.addEventListener('click',()=>toggle(c.id));
+ const controls=document.createElement('div');controls.className='mini-level';
+ const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=100;slider.value=c.level;slider.setAttribute('aria-label',c.name+' volume');
+ const value=document.createElement('output');value.textContent=c.level+'%';
+ slider.addEventListener('input',e=>setVolume(c,e.target.value));
+ controls.append(slider,value);el.append(button,controls);return el;
 }
-async function toggle(id){
- const c=channels.get(id);selected=id;
- if(c.mode==='trigger'){render();await trigger(id);return}
- c.active=!c.active;
- if(c.active){
-   if(!running){await start()}else loop(c);
- }else clearChannel(c);
- render();
-}
-function flash(id){for(const p of [$('birdOne'),$('birdTwo')])if(p.dataset.sound===id){p.classList.remove('burst');void p.offsetWidth;p.classList.add('burst')}}
-function renderPoints(){
- const info=placeInfo[habitat];
- [$('birdOne'),$('birdTwo')].forEach((p,i)=>{
-   const c=channels.get(info.birdIds[i]);p.dataset.sound=c.id;p.querySelector('.point-name').textContent=c.name;
-   p.setAttribute('aria-pressed',String(c.active&&c.mode==='loop'));p.classList.toggle('playing',c.voices.size>0&&running);
-   p.setAttribute('aria-label',c.name+(c.mode==='trigger'?' — play once':c.active?' — turn loop off':' — turn loop on'));
- });
-}
-[$('birdOne'),$('birdTwo')].forEach(p=>p.addEventListener('click',async()=>{const id=p.dataset.sound;flash(id);await toggle(id)}));
-function render(){
- renderPoints();$('activeCount').textContent=[...channels.values()].filter(c=>c.active&&c.mode==='loop').length;
- for(const c of channels.values()){
-   const tile=$('soundList').querySelector('[data-id="'+c.id+'"]');if(!tile)continue;
-   tile.hidden=!(showAll||placeInfo[habitat].sounds.includes(c.id)||c.active||c.id===selected);
-   tile.classList.toggle('selected',c.id===selected);
-   const b=tile.querySelector('.toggle');b.textContent=c.mode==='trigger'?'▶':c.active?'●':'○';
-   b.setAttribute('aria-pressed',String(c.active&&c.mode==='loop'));b.setAttribute('aria-label',c.mode==='trigger'?'Play '+c.name:(c.active?'Stop ':'Start ')+c.name+' loop');
-   tile.querySelector('small').textContent=c.loadFailed?'Load failed · retry':c.mode==='trigger'?'Trigger':'Loop · '+c.level+'%';
+function renderSpine(){
+ const ids=[...new Set([...placeInfo[habitat].sounds,...[...channels.values()].filter(c=>c.active).map(c=>c.id)])];
+ for(const [side,bed] of [[$('bedSide'),true],[$('birdSide'),false]]){
+  const wanted=ids.filter(id=>channels.get(id).bed===bed);
+  // Do not replace focused sliders during interaction.
+  if(side.dataset.ids!==wanted.join(',')){side.replaceChildren();side.dataset.ids=wanted.join(',');for(const id of wanted)side.append(createSpineLayer(channels.get(id)));
+   if(!wanted.length){const el=document.createElement('div');el.className='spine-placeholder';el.textContent=bed?'Add a soft layer from the library.':'Add a bird from the library.';side.append(el)}}
+  for(const id of wanted){const c=channels.get(id),el=side.querySelector('[data-id="'+id+'"]');el.classList.toggle('active',c.active);const b=el.querySelector('button');b.setAttribute('aria-pressed',String(c.active));b.setAttribute('aria-label',c.name+(c.active?' — turn off':' — loop'));syncChannel(c)}
  }
- const c=channels.get(selected);$('selectedName').textContent=c.name;
- $('volume').value=c.level;$('volumeValue').textContent=c.level+'%';$('echo').value=c.echo;$('echoValue').textContent=c.echo+'%';
- $('loopMode').setAttribute('aria-pressed',String(c.mode==='loop'));$('triggerMode').setAttribute('aria-pressed',String(c.mode==='trigger'));
+}
+function render(){
+ $('mixName').textContent=currentName;$('activeCount').textContent=[...channels.values()].filter(c=>c.active).length;
+ renderSpine();
+ for(const c of channels.values()){
+ const tile=$('soundList').querySelector('[data-id="'+c.id+'"]');if(!tile)continue;
+ tile.hidden=!(showAll||placeInfo[habitat].sounds.includes(c.id)||c.active||c.id===selected);
+ tile.classList.toggle('selected',c.id===selected);
+ const b=tile.querySelector('.toggle');b.textContent=c.active?'ON':'OFF';b.setAttribute('aria-pressed',String(c.active));b.setAttribute('aria-label',(c.active?'Turn off ':'Loop ')+c.name);syncChannel(c)}
+ const c=channels.get(selected);$('selectedName').textContent=c.name;$('volume').value=c.level;$('volumeValue').textContent=c.level+'%';$('echo').value=c.echo;$('echoValue').textContent=c.echo+'%';
+ $('spacingControl').hidden=c.bed;$('spacing').value=c.spacing;$('spacingValue').textContent=['Sparse','Occasional','Often'][c.spacing];
  $('motionIntensity').value=intensity;$('motionValue').textContent=intensity+'%';$('motionLock').setAttribute('aria-pressed',String(locked));$('motionLock').textContent=locked?'Unlock flight':'Lock flight';
 }
 for(const c of channels.values()){
  const tile=document.createElement('div');tile.className='sound-tile';tile.dataset.id=c.id;
- const select=document.createElement('button');select.className='select';select.type='button';select.textContent=c.name;
- const small=document.createElement('small');select.append(small);select.addEventListener('click',()=>{selected=c.id;render()});
+ const sel=document.createElement('button');sel.className='select';sel.type='button';sel.textContent=c.name;
+ const small=document.createElement('small');sel.append(small);sel.addEventListener('click',()=>{selected=c.id;render();$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})});
  const button=document.createElement('button');button.className='toggle';button.type='button';button.addEventListener('click',()=>toggle(c.id));
- tile.append(select,button);$('soundList').append(tile);
+ tile.append(sel,button);$('soundList').append(tile);
 }
-$('volume').addEventListener('input',e=>{const c=channels.get(selected);c.level=Number(e.target.value);setLevels(c);$('volumeValue').textContent=c.level+'%';$('soundList').querySelector('[data-id="'+c.id+'"] small').textContent=c.mode==='trigger'?'Trigger':'Loop · '+c.level+'%'});
-$('echo').addEventListener('input',e=>{const c=channels.get(selected);c.echo=Number(e.target.value);setLevels(c);$('echoValue').textContent=c.echo+'%'});
-$('loopMode').addEventListener('click',()=>{const c=channels.get(selected);if(c.mode==='loop')return;c.mode='loop';c.active=true;clearChannel(c);if(running)loop(c);render()});
-$('triggerMode').addEventListener('click',()=>{const c=channels.get(selected);c.mode='trigger';c.active=false;clearChannel(c);render()});
-$('trigger').addEventListener('click',()=>trigger(selected));
-function changeHabitat(next){
- if(habitat===next)return;
- habitatStates[habitat]=[...channels.values()].filter(c=>c.active).map(c=>c.id);
- habitat=next;const wanted=habitatStates[next]||habitatDefaults[next];
- for(const c of channels.values()){
-   const active=wanted.includes(c.id)&&c.mode==='loop';
-   if(c.active!==active){c.active=active;if(active&&running){c.nextFade=1.25;loop(c)}else clearChannel(c,1.3)}
- }
- selected=placeInfo[next].sounds[0];app.dataset.habitat=next;
- $('habitatName').textContent=placeInfo[next].label;$('sceneName').textContent=placeInfo[next].scene;$('landscape').setAttribute('aria-label',placeInfo[next].alt);
- $('climateValue').textContent=placeInfo[next].short;$('climateDial').value=order.indexOf(next);$('climateDial').setAttribute('aria-valuetext',placeInfo[next].short);
- updateLandscape();render();
-}
+$('volume').addEventListener('input',e=>setVolume(channels.get(selected),e.target.value));
+$('echo').addEventListener('input',e=>{const c=channels.get(selected);c.echo=clamp(e.target.value);setLevels(c);$('echoValue').textContent=c.echo+'%';modified()});
+$('spacing').addEventListener('input',e=>{const c=channels.get(selected);c.spacing=clamp(e.target.value,0,0,2);$('spacingValue').textContent=['Sparse','Occasional','Often'][c.spacing];modified()});
+function changeHabitat(next){if(habitat===next)return;habitat=next;renderLandscape();render();modified();message('Landscape changed. Your sound mix stays the same.')}
 let dialTimer;
-$('climateDial').addEventListener('input',e=>{
- const next=order[Number(e.target.value)];
- $('climateValue').textContent=placeInfo[next].short;$('climateDial').setAttribute('aria-valuetext',placeInfo[next].short);
- clearTimeout(dialTimer);dialTimer=setTimeout(()=>changeHabitat(next),150);
-});
+$('climateDial').addEventListener('input',e=>{const next=order[Number(e.target.value)];$('climateValue').textContent=placeInfo[next].short;$('climateDial').setAttribute('aria-valuetext',placeInfo[next].short);clearTimeout(dialTimer);dialTimer=setTimeout(()=>changeHabitat(next),130)});
 $('climateDial').addEventListener('change',e=>{clearTimeout(dialTimer);changeHabitat(order[Number(e.target.value)])});
-document.querySelectorAll('.timebar button').forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;app.dataset.phase=phase;$('clock').textContent=phaseInfo[phase][0];$('phaseName').textContent=phaseInfo[phase][1];document.querySelectorAll('.timebar button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateLandscape()}));
+document.querySelectorAll('.timebar button').forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;renderLandscape();modified()}));
 $('localSounds').addEventListener('click',()=>{showAll=false;$('localSounds').setAttribute('aria-pressed','true');$('allSounds').setAttribute('aria-pressed','false');render()});
 $('allSounds').addEventListener('click',()=>{showAll=true;$('localSounds').setAttribute('aria-pressed','false');$('allSounds').setAttribute('aria-pressed','true');render()});
 function openMix(){mixer.hidden=false;$('mix').setAttribute('aria-expanded','true');$('closeMixer').focus()}
 function closeMix(){mixer.hidden=true;$('mix').setAttribute('aria-expanded','false');$('mix').focus()}
 $('mix').addEventListener('click',openMix);$('closeMixer').addEventListener('click',closeMix);
 mixer.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('credits').open)closeMix()});
-$('motionIntensity').addEventListener('input',e=>{intensity=Number(e.target.value);$('motionValue').textContent=intensity+'%'});
-$('motionLock').addEventListener('click',()=>{locked=!locked;render()});
+$('motionIntensity').addEventListener('input',e=>{intensity=clamp(e.target.value);$('motionValue').textContent=intensity+'%';modified()});
+$('motionLock').addEventListener('click',()=>{locked=!locked;modified();render()});
+function renderPresets(){
+ $('builtInPresets').replaceChildren();$('savedPresets').replaceChildren();
+ for(const p of presets){const b=document.createElement('button');b.className='preset-choice';b.textContent=p.name;const s=document.createElement('small');s.textContent=p.hint;b.append(s);b.setAttribute('aria-pressed',String(currentPreset===p.id));b.onclick=()=>{applySnapshot(fromPreset(p));$('presetDialog').close();message(p.name+' is ready. '+(running?'Your layers are looping.':'Start audio when ready.'))};$('builtInPresets').append(b)}
+ if(!saved.length){const p=document.createElement('p');p.className='library-note';p.textContent='Save a mix and it will appear here.';$('savedPresets').append(p)}
+ for(const p of saved){
+  const row=document.createElement('div');row.className='saved-row';
+  const b=document.createElement('button');b.className='preset-choice';b.textContent=p.name;b.setAttribute('aria-pressed',String(currentPreset===p.id));b.onclick=()=>{applySnapshot({...p.mix,preset:p.id,name:p.name});$('presetDialog').close();message('Restored '+p.name+'.')};
+  const remove=document.createElement('button');remove.className='remove';remove.textContent='Delete';remove.setAttribute('aria-label','Delete saved mix '+p.name);remove.onclick=()=>{if(confirm('Delete "'+p.name+'" from this device?')){const before=saved;saved=saved.filter(x=>x.id!==p.id);if(!persist(true))saved=before;renderPresets()}};
+  row.append(b,remove);$('savedPresets').append(row);
+ }
+}
+$('presets').addEventListener('click',()=>{renderPresets();$('presetDialog').showModal()});
+$('closePresets').addEventListener('click',()=>$('presetDialog').close());
+$('saveMix').addEventListener('click',()=>{$('mixLabel').value='';$('saveFeedback').textContent='';$('saveDialog').showModal();$('mixLabel').focus()});
+$('closeSave').addEventListener('click',()=>$('saveDialog').close());
+$('saveForm').addEventListener('submit',e=>{
+ e.preventDefault();const name=$('mixLabel').value.trim();if(!name)return;
+ if(saved.some(x=>x.name.toLowerCase()===name.toLowerCase())){$('saveFeedback').textContent='That name already exists. Choose a new name.';return}
+ if(saved.length>=40){$('saveFeedback').textContent='Delete a saved mix before saving another.';return}
+ const id='user-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),oldName=currentName,oldPreset=currentPreset;
+ currentName=name;currentPreset=id;const entry={id,name,mix:snapshot()};saved.push(entry);
+ if(!persist()){saved.pop();currentName=oldName;currentPreset=oldPreset;$('saveFeedback').textContent='Your browser blocked local storage. This mix could not be saved.';return}
+ $('saveDialog').close();render();message('Saved on this device.');
+});
 function formatTime(ms){const sec=Math.floor(ms/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 async function record(){
  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}
@@ -249,7 +300,7 @@ async function record(){
 async function writeRecordingCredits(used){
  try{
    const res=await fetch('credits.json'),data=await res.json();
-   const relevant=data.filter(x=>used.has(x.asset.split('/').pop().split('.')[0]));
+   const relevant=data.filter(x=>used.has(x.asset.split('/').pop().split('.')[0]) || (used.has('stream') && x.asset==='assets/stream-soft.mp3'));
    const lines=['BRD · Foley Wave — recording source credits','Field recordings used in this mix were level-normalized, filtered, trimmed, and mixed.',''];
    for(const x of relevant)lines.push(x.name+' — '+x.artist+' | '+x.license+' '+(x.licenseURL||'')+' | '+x.page);
    const text=lines.join('\n');
@@ -288,4 +339,7 @@ function draw(now){
 }
 requestAnimationFrame(draw);
 if(!audioSupported()){play.disabled=true;message('Your browser does not support Web Audio.');}
-render();
+const previous=loadStorage();
+applySnapshot(previous||fromPreset(presets[0]),false);
+if(previous)message('Your last mix is ready. Tap Start audio.');
+else if(!storageUsable)message('Local presets are unavailable in this browser.');

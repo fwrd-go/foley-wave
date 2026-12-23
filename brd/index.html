@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14241b">
 <title>BRD — Foley Wave</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=spine1">
 </head>
 <body>
 <main class="experience" id="experience" data-habitat="maine" data-phase="dawn">
@@ -17,39 +17,52 @@
     <div><a class="back" href="../">FOLEY WAVE</a><h1>BRD<span>.</span></h1><p>Nature is your instrument.</p></div>
     <div class="place"><span id="habitatName">MAINE LAKES</span><strong id="clock">06:00</strong></div>
   </header>
-  <div class="birdpoints" id="birdpoints" aria-label="Tap sounds in the landscape to play and mix them">
-    <button type="button" class="point point-one" id="birdOne"><span class="point-ring"><i></i></span><span class="point-name">Common loon</span></button>
-    <button type="button" class="point point-two" id="birdTwo"><span class="point-ring"><i></i></span><span class="point-name">Loon solo</span></button>
-  </div>
+  <section class="spine" aria-label="Your looping soundscape">
+    <div class="spine-top"><h2 id="mixName">Still water</h2><button id="mix" class="library-button" aria-controls="mixer" aria-expanded="false">All sounds <span id="activeCount">2</span></button></div>
+    <div class="spine-labels"><span>AMBIENCE</span><span>BIRD CALLS</span></div>
+    <div class="spine-grid" id="spineGrid">
+      <div class="spine-side bed-side" id="bedSide"></div>
+      <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="spine-side bird-side" id="birdSide"></div>
+    </div>
+  </section>
   <footer class="dock">
-    <div class="wording"><span id="phaseName">DAWN CHORUS</span><h2 id="sceneName">Maine lakes.</h2></div>
-    <div class="climate"><div class="climate-top"><label for="climateDial">Warmth</label><output id="climateValue">Maine lakes</output></div><input type="range" class="climate-dial" id="climateDial" min="0" max="7" step="1" value="5" aria-valuetext="Maine lakes"><div class="climate-ends"><span>TROPICS</span><span>COOL</span><span>ICE</span></div></div>
+    <div class="climate"><div class="climate-top"><label for="climateDial">Landscape warmth</label><output id="climateValue">Maine lakes</output></div><input type="range" class="climate-dial" id="climateDial" min="0" max="7" step="1" value="5" aria-valuetext="Maine lakes"><div class="climate-ends"><span>TROPICS</span><span>COOL</span><span>ICE</span></div></div>
     <div class="timebar" role="group" aria-label="Time of day">
       <button data-phase="dawn" aria-pressed="true">Dawn</button><button data-phase="day" aria-pressed="false">Day</button><button data-phase="dusk" aria-pressed="false">Dusk</button><button data-phase="night" aria-pressed="false">Night</button>
     </div>
     <div class="toolbar">
-      
       <button id="play" class="play">Start audio</button>
-      <button id="mix" class="mix" aria-controls="mixer" aria-expanded="false">Mix <span id="activeCount">2</span></button>
+      <button id="presets" class="mix" aria-haspopup="dialog">Mixes</button>
+      <button id="saveMix" class="mix" aria-haspopup="dialog">Save mix</button>
     </div>
-    <p class="notice" id="status" role="status">Tap Start audio, then explore the landscape.</p>
+    <p class="notice" id="status" role="status">Set your layers, then start audio.</p>
   </footer>
   <aside class="mixer" id="mixer" hidden aria-label="Sound mixer">
-    <div class="mixer-head"><div><span>YOUR SOUNDSCAPE</span><h2>Sound layers</h2></div><button class="close" id="closeMixer" aria-label="Close mixer">×</button></div>
-    <div class="library-tabs" role="group" aria-label="Sound library"><button id="localSounds" aria-pressed="true">This habitat</button><button id="allSounds" aria-pressed="false">All sounds</button></div><div class="sound-list" id="soundList"></div>
+    <div class="mixer-head"><div><span>YOUR SOUNDSCAPE</span><h2>Sound library</h2></div><button class="close" id="closeMixer" aria-label="Close mixer">×</button></div>
+    <div class="library-tabs" role="group" aria-label="Sound library"><button id="localSounds" aria-pressed="false">This landscape</button><button id="allSounds" aria-pressed="true">All sounds</button></div><div class="sound-list" id="soundList"></div>
     <div class="detail" id="detail">
-      <div class="detail-head"><strong id="selectedName">Water</strong><button id="trigger" type="button">Play once</button></div>
+      <div class="detail-head"><strong id="selectedName">Gentle stream</strong></div>
       <div class="level"><label for="volume">Volume <output id="volumeValue">60%</output></label><input type="range" id="volume" min="0" max="100" value="60"></div>
       <div class="level"><label for="echo">Echo <output id="echoValue">0%</output></label><input type="range" id="echo" min="0" max="100" value="0"></div>
-      <div class="mode" role="group" aria-label="Playback mode"><button id="loopMode" aria-pressed="true">Loop</button><button id="triggerMode" aria-pressed="false">Trigger only</button></div>
+      <div class="level" id="spacingControl"><label for="spacing">Bird call spacing <output id="spacingValue">Sparse</output></label><input type="range" id="spacing" min="0" max="2" step="1" value="0"></div>
     </div>
-    <div class="motion">
-      <div class="level"><label for="motionIntensity">Flight intensity <output id="motionValue">30%</output></label><input type="range" id="motionIntensity" min="0" max="100" value="30"></div><button id="motionLock" aria-pressed="false">Lock flight</button>
-    </div>
+    <div class="motion"><div class="level"><label for="motionIntensity">Flight intensity <output id="motionValue">30%</output></label><input type="range" id="motionIntensity" min="0" max="100" value="30"></div><button id="motionLock" aria-pressed="false">Lock flight</button></div>
     <div class="record-row"><button id="record" class="record"><span></span> Record</button><span id="recordTime" aria-live="polite"></span><a id="download" hidden download>Save audio</a><a id="downloadCredits" hidden download>Save credits</a><button id="sources" class="source-button">Sources</button></div>
+    <p class="library-note">Every layer loops until you turn it off. Individual bird calls have space between them.</p>
   </aside>
+  <dialog id="presetDialog">
+    <div class="credit-head"><h2>Mixes</h2><button id="closePresets" class="close" aria-label="Close mixes">×</button></div>
+    <h3>Start with a mood</h3><div id="builtInPresets" class="preset-list"></div>
+    <h3>Your saved mixes</h3><div id="savedPresets" class="saved-list"></div>
+    <p class="library-note">Saved in this browser, on this device. Your last mix returns automatically.</p>
+  </dialog>
+  <dialog id="saveDialog">
+    <div class="credit-head"><h2>Save your mix</h2><button id="closeSave" class="close" aria-label="Close save dialog">×</button></div>
+    <form id="saveForm"><label for="mixLabel">Give it a name</label><input id="mixLabel" maxlength="40" required autocomplete="off" placeholder="My quiet morning"><button class="play" type="submit">Save to this device</button><p id="saveFeedback" role="status"></p></form>
+  </dialog>
   <dialog id="credits"><div class="credit-head"><h2>Sound & image sources</h2><button id="closeCredits" class="close" aria-label="Close sources">×</button></div><p>Real field recordings, not synthesized bird calls. Habitats are creative soundscapes; not every sound was recorded in the depicted location. Recordings were trimmed, softly filtered, normalized and converted to MP3. If you share a recording containing an attribution-licensed sample, include its credit file.</p><ul id="creditList"></ul></dialog>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=spine1"></script>
 </body>
 </html>

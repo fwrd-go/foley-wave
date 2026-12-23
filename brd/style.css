@@ -58,3 +58,59 @@ dialog{background:#202e24;color:var(--cream);border:1px solid #74866e;border-rad
 @media(max-height:680px){.dock{gap:8px}.climate-dial{height:31px!important}.wording h2{font-size:34px}.timebar button{min-height:41px}.point-two{top:49%}.header h1{font-size:62px}}
 @media(max-height:530px){.header p{display:none}.header h1{font-size:48px}.header{padding-top:8px}.dock{gap:3px}.wording h2{font-size:28px}.wording span{font-size:9px}.climate-top{font-size:11px}.climate-dial{height:27px!important}.point-one{top:31%}.point-two{top:39%}}
 @media(prefers-reduced-motion:reduce){.landscape-fade{transition:none}}
+
+/* BRD — a soundscape instrument, built around one quiet spine. */
+:root{--cream:#f5f3e8;--lime:#d6e3b6;--ink:#19251e;--rail:#d5dac680}
+.experience{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:560px}
+.header{position:relative;inset:auto;padding-bottom:12px}
+.header h1{font-size:clamp(58px,13vw,90px)}
+.header p{margin:12px 0 0}
+.shade{background:linear-gradient(180deg,#0d1819a8,transparent 26%,transparent 39%,#10201733 60%,#101c15f2 100%)}
+.dock{position:relative;inset:auto;width:100%;max-width:550px;margin:0 auto;padding-top:9px;gap:7px}
+.spine{min-height:0;align-self:end;margin:0 auto;width:min(100% - 36px,530px);display:flex;flex-direction:column;max-height:100%;padding:12px 0 7px}
+.spine-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.spine-top h2{font-size:clamp(20px,5.9vw,31px);line-height:1.04;letter-spacing:-.045em;margin:0;text-shadow:0 2px 12px #101b13;overflow-wrap:anywhere}
+.library-button{min-height:40px;flex:none;padding:0 10px;background:#19261ce8;border:1px solid #b0be9d80;border-radius:5px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
+.library-button span{background:var(--lime);color:var(--ink);min-width:19px;height:19px;display:grid;place-items:center;border-radius:50%;font-size:10px}
+.spine-labels{display:grid;grid-template-columns:1fr 1fr;gap:27px;font-size:10px;font-weight:900;letter-spacing:.12em;color:#f5f3e8;text-shadow:0 1px 8px #000;margin-bottom:4px}
+.spine-labels span:last-child{text-align:right}
+.spine-grid{display:grid;grid-template-columns:minmax(0,1fr) 19px minmax(0,1fr);gap:4px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 0}
+.spine-side{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rail{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-around;min-height:100%}
+.rail:before{content:"";position:absolute;inset:0 auto;width:3px;background:var(--rail);border-radius:3px}
+.rail i{width:10px;height:10px;border:2px solid #d7e1ca;background:#263729;border-radius:50%;z-index:1}
+.experience[data-playing=true] .rail i{background:var(--lime)}
+.spine-layer{position:relative;min-width:0;background:#16251ce3;border:1px solid #8e9d8580;border-radius:6px;padding:0 9px 3px;min-height:64px}
+.spine-layer.active{border:2px solid #d6e3b6;padding:0 8px 2px;background:#20382beF}
+.spine-layer button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px;padding:5px 0 0;text-align:left;background:none;font-weight:800;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.spine-layer .dot{display:block;flex:none;border-radius:50%;width:13px;height:13px;border:2px solid #b8c3ac;background:transparent}
+.spine-layer.active .dot{background:#d6e3b6;border-color:#d6e3b6;box-shadow:0 0 0 3px #d6e3b625}
+.spine-layer .mini-level{display:flex;align-items:center;gap:5px}
+.spine-layer input{height:24px;width:100%;min-width:0;margin:0;accent-color:#d6e3b6}
+.spine-layer output{font-size:10px;width:27px;text-align:right;flex:none;color:#d7ded0;font-weight:700;font-variant-numeric:tabular-nums}
+.spine-layer:not(.active) .mini-level{opacity:.58}
+.spine-layer:not(.active) input{accent-color:#aeb9a2}
+.spine-placeholder{color:#d7ded0;font-size:12px;line-height:1.4;padding:9px;background:#14221c9d;border-radius:6px}
+.bird-side .spine-layer button{flex-direction:row-reverse;text-align:right}
+.toolbar{gap:6px}.toolbar .mix{min-width:0;flex:0 0 auto;padding:0 15px;border-radius:8px}.toolbar .play{border-radius:8px}
+.climate{gap:0}.climate-dial{height:30px!important}.timebar button{min-height:40px}.notice{min-height:14px}
+.library-note{color:#c5cfc0;font-size:12px;line-height:1.4;margin:10px 0 0}
+.sound-tile .toggle{font-size:11px;font-weight:800;min-width:44px}
+.preset-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset-choice{background:#34483a;border:1px solid #788b72;min-height:72px;padding:11px;text-align:left;border-radius:6px;font-size:15px;font-weight:800;line-height:1.2}
+.preset-choice small{display:block;font-weight:500;font-size:11px;color:#d5dfcd;margin-top:6px}
+.preset-choice[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}.preset-choice[aria-pressed=true] small{color:#40503d}
+dialog h3{font-size:12px;letter-spacing:.06em;margin:19px 0 8px}
+.saved-list{display:flex;flex-direction:column;gap:6px}
+.saved-row{display:flex;align-items:stretch;gap:6px}
+.saved-row .preset-choice{min-height:50px;flex:1;overflow-wrap:anywhere;min-width:0}
+.saved-row .remove{flex:none;background:#3b4d3f;border-radius:6px;padding:0 12px;font-size:12px;min-height:44px}
+#saveForm{display:grid;gap:11px;margin-top:15px}
+#saveForm label{font-size:13px;font-weight:700}
+#mixLabel{font:inherit;padding:12px;border:1px solid #9aaa8f;background:#18251d;color:var(--cream);border-radius:6px;min-width:0;width:100%}
+#saveForm .play{border-radius:6px}#saveFeedback{margin:0;min-height:0}
+@media(min-width:850px){.spine{width:510px;padding-bottom:13px}.header{padding-left:34px;padding-right:34px}.dock{max-width:550px}.spine-layer button{font-size:14px}.spine-layer{min-height:68px}.spine-grid{gap:6px}}
+@media(max-height:740px){.header h1{font-size:58px}.header .back{margin-bottom:8px}.header p{font-size:11px;margin-top:10px}.spine{padding-top:3px}.spine-top{margin-bottom:5px}.spine-layer{min-height:56px}.spine-layer button{min-height:31px}.spine-layer input{height:24px}}
+@media(max-height:620px){body{overflow:auto}.experience{min-height:620px}.header p{display:none}.header h1{font-size:48px}.header{padding-top:10px}.dock{gap:4px}.spine-layer{min-height:58px}}
+@media(max-width:360px){.spine{width:calc(100% - 28px)}.spine-layer{padding-left:6px;padding-right:6px}.spine-layer.active{padding-left:5px;padding-right:5px}.spine-layer button{font-size:11px}.toolbar .mix{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.landscape,.landscape-fade{transition:none!important}}

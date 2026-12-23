@@ -277,5 +277,16 @@
     "page": "https://commons.wikimedia.org/wiki/File:Acadia_National_Park_(0a019bb1-ff42-4aa2-a8d0-387f18083f67).jpg",
     "sha256": "99616e71fe7f58492ce45b488c2d1dd03390f818a16bcf78399f7860364c20b7",
     "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Soft stream — filtered and crossfaded field recording",
+    "asset": "assets/stream-soft.mp3",
+    "artist": "Dirtslayer",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Hemlock_stream.ogg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/32/Hemlock_stream.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_sha1": "547b822b715fd83544fc0f156f719ed54967c761",
+    "changes": "Public-domain original field recording, softened with 150–1200 Hz filtering, mild saturation and normalization, three-second overlaps, encoded to 54-second MP3; metadata stripped."
   }
 ]
