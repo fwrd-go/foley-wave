@@ -50,6 +50,8 @@ const presets=[
 const storageKey='foley.brd.spine.v1';
 const clamp=(x,fallback=0,min=0,max=100)=>Number.isFinite(Number(x))?Math.round(Math.max(min,Math.min(max,Number(x)))):fallback;
 let saved=[],storageUsable=true,restored=false;
+let presetRequest=0,presetLoading=false;
+const PRESET_FADE=2.4;
 function message(msg){status.textContent=msg}
 function audioSupported(){return Boolean(window.AudioContext||window.webkitAudioContext)}
 function snapshot(){return {name:currentName,preset:currentPreset,habitat,phase,locked,intensity,channels:Object.fromEntries([...channels.values()].map(c=>[c.id,{active:c.active,level:c.level,echo:c.echo,spacing:c.spacing}]))}}
@@ -64,19 +66,59 @@ function persist(report=false){
  try{localStorage.setItem(storageKey,JSON.stringify({last:snapshot(),saved}));storageUsable=true;return true}
  catch{storageUsable=false;if(report)message('This browser could not save your mix.');return false}
 }
-function modified(){currentPreset=null;persist()}
+function cancelPendingPreset(){presetRequest++;if(presetLoading){presetLoading=false;message('Kept your current mix.')}}
+function modified(){cancelPendingPreset();currentPreset=null;persist()}
 function fromPreset(p){return {name:p.name,preset:p.id,habitat:p.habitat,phase:p.phase,locked,intensity,channels:Object.fromEntries(definitions.map(d=>[d.id,{active:Object.hasOwn(p.layers,d.id),level:p.layers[d.id]??d.level,echo:0,spacing:0}]))}}
-function applySnapshot(s,persistChanges=true){
+function applySnapshot(s,persistChanges=true,transition=null){
  if(!validSnapshot(s))return;
  currentName=String(s.name||'Your mix').slice(0,40);currentPreset=typeof s.preset==='string'?s.preset:null;
  phase=s.phase;habitat=s.habitat;intensity=clamp(s.intensity,30);locked=Boolean(s.locked)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const wanted=[...channels.values()].filter(c=>s.channels[c.id]?.active);
+ const hasBed=wanted.some(c=>c.bed);
+ const oldBed=[...channels.values()].some(c=>c.active&&c.bed);
+ // A bird-only desert mix should begin with one soft call, not an initial silent wait.
+ const firstBird=transition&&!hasBed&&oldBed?wanted.find(c=>!c.bed):null;
  for(const c of channels.values()){
-  const v=s.channels[c.id]||{};const was=c.active;c.active=Boolean(v.active);c.level=clamp(v.level,c.level);c.echo=clamp(v.echo);c.spacing=clamp(v.spacing,0,0,2);setLevels(c);
-  if(was&&!c.active)clearChannel(c,1.1);
-  if(c.active&&running&&!was)loop(c,true);
+  const v=s.channels[c.id]||{},was=c.active;
+  c.active=Boolean(v.active);
+  c.level=clamp(v.level,c.level);c.echo=clamp(v.echo);c.spacing=clamp(v.spacing,0,0,2);
+  if(was&&!c.active){
+   // Preserve the outgoing layer's previous gain for its entire fade.
+   clearChannel(c,transition?transition.duration:1.1,transition?.start,Boolean(transition));
+   continue;
+  }
+  setLevels(c,transition?.start,transition&&was?transition.duration/5:.12);
+  if(c.active&&running&&!was)loop(c,c!==firstBird,transition);
+  else if(c===firstBird&&running&&!hasLiveVoice(c)){
+   clearChannel(c,.15);loop(c,false,transition);
+  }
  }
  selected=placeInfo[habitat].sounds[0];renderLandscape();render();
  if(persistChanges)persist();
+}
+// Treat a preset change as a transaction. Decode the incoming sounds before
+// touching the currently playing mix. Last request wins; a failed or canceled
+// load cannot silence the old mix or unexpectedly replace the user's settings.
+async function switchPreset(s){
+ if(!validSnapshot(s))return;
+ const request=++presetRequest;const name=String(s.name||'Your mix').slice(0,40);
+ if(!running||!ctx){
+  presetLoading=false;applySnapshot(s);message(name+' is ready. Start audio when ready.');return;
+ }
+ presetLoading=true;message('Preparing '+name+'… Your current mix keeps playing.');
+ try{
+  if(ctx.state!=='running')await ctx.resume();
+  const wanted=[...channels.values()].filter(c=>s.channels[c.id]?.active);
+  await Promise.all(wanted.map(c=>ensureBuffer(c)));
+  if(request!==presetRequest||!running)return;
+  presetLoading=false;
+  // Both sets of sources use precisely the same AudioContext start time.
+  applySnapshot(s,true,{start:ctx.currentTime+.075,duration:PRESET_FADE});
+  message(name+' is ready. Your layers are looping.');
+ }catch(e){
+  if(request!==presetRequest)return;
+  presetLoading=false;message('Could not load '+name+'. Your current mix is still selected. Try again.');
+ }
 }
 let backdropToken=0,backdropFile='maine.jpg';
 function updateLandscape(){
@@ -114,11 +156,13 @@ function initialize(){
  }
  ctx.addEventListener('statechange',()=>{if(running&&ctx.state==='interrupted')message('Audio interrupted. Tap Pause, then Resume.');});
 }
-function setLevels(c){
+function setLevels(c,when=ctx?.currentTime,edge=.12){
  if(!c.graph)return;
- c.graph.level.gain.setTargetAtTime(c.level/100,ctx.currentTime,.12);
- c.graph.wet.gain.setTargetAtTime(c.echo/100*.36,ctx.currentTime,.12);
- c.graph.feedback.gain.setTargetAtTime(.14+c.echo/100*.25,ctx.currentTime,.12);
+ const t=Math.max(ctx.currentTime,when??ctx.currentTime);
+ for(const param of [c.graph.level.gain,c.graph.wet.gain,c.graph.feedback.gain])param.cancelScheduledValues(t);
+ c.graph.level.gain.setTargetAtTime(c.level/100,t,edge);
+ c.graph.wet.gain.setTargetAtTime(c.echo/100*.36,t,edge);
+ c.graph.feedback.gain.setTargetAtTime(.14+c.echo/100*.25,t,edge);
 }
 // One sample-accurate circular buffer per ambience layer. Tail and head merge over
 // several seconds, so no timer can introduce a gap at the end of a recording.
@@ -141,35 +185,65 @@ async function ensureBuffer(c){
  if(!r.ok)throw Error(c.name+' could not load (HTTP '+r.status+').');
  const b=await ctx.decodeAudioData(await r.arrayBuffer());
  if(!b||b.duration<.1)throw Error('Invalid audio: '+c.name);
- c.buffer=b;if(c.bed)c.seamless=makeSeamless(b);c.loadFailed=false;return b})();
+ if(c.bed)c.seamless=makeSeamless(b);c.buffer=b;c.loadFailed=false;return b})();
  try{return await c.loading}catch(e){c.loadFailed=true;throw e}finally{c.loading=null}
 }
-function voice(c){
+const interpolate=(x)=>Math.max(0,Math.min(1,x));
+function hasLiveVoice(c){return [...c.voices].some(v=>!v.retire)}
+function envelopeValue(v,t){
+ if(v.retire&&t>=v.retire.start){const u=interpolate((t-v.retire.start)/v.retire.duration);return v.retire.level*(v.retire.equalPower?Math.cos(u*Math.PI/2):1-u)}
+ if(t<v.start)return 0;
+ const u=interpolate((t-v.start)/v.edge);
+ let gain=v.equalPower?Math.sin(u*Math.PI/2):u;
+ if(!v.bed)gain=Math.min(gain,interpolate((v.start+v.duration-t)/v.edge));
+ return gain;
+}
+function rampIn(param,t,edge,equalPower){
+ param.setValueAtTime(0,t);
+ if(equalPower)for(let i=1;i<=12;i++){const u=i/12;param.linearRampToValueAtTime(Math.sin(u*Math.PI/2),t+edge*u)}
+ else param.linearRampToValueAtTime(1,t+edge);
+}
+function voice(c,transition=null){
  if(!running||!c.active||!c.buffer)return;
- const node=ctx.createBufferSource(),env=ctx.createGain(),now=ctx.currentTime+.025;
+ const node=ctx.createBufferSource(),env=ctx.createGain();
+ const now=Math.max(ctx.currentTime+.025,transition?.start??0);
  node.buffer=c.bed?c.seamless:c.buffer;node.loop=c.bed;node.connect(env);env.connect(c.graph.level);
- const dur=node.buffer.duration,edge=c.bed?1.8:Math.min(.7,dur/4);
- env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(1,now+edge);
+ const dur=node.buffer.duration,edge=c.bed?(transition?.duration??1.8):Math.min(.7,dur/4);
+ const equalPower=Boolean(c.bed&&transition);
+ rampIn(env.gain,now,edge,equalPower);
  if(!c.bed){env.gain.setValueAtTime(1,now+Math.max(edge,dur-edge));env.gain.linearRampToValueAtTime(0,now+dur)}
- const v={node,env};c.voices.add(v);
+ const v={node,env,start:now,edge,duration:dur,bed:c.bed,equalPower,retire:null};c.voices.add(v);
  if(mediaRecorder&&mediaRecorder.state==='recording')recordedSounds.add(c.id);
  node.onended=()=>{c.voices.delete(v);try{node.disconnect();env.disconnect()}catch{}};
  node.start(now);return dur;
 }
-function clearChannel(c,fade=.8){
+function clearChannel(c,fade=.8,when=ctx?.currentTime,equalPower=false){
  c.epoch++;c.pending=false;
  if(c.timer!==null){clearTimeout(c.timer);c.timer=null}if(!ctx)return;
- const t=ctx.currentTime;
- for(const v of c.voices){try{v.env.gain.cancelScheduledValues(t);v.env.gain.setTargetAtTime(0,t,Math.max(.03,fade/4));v.node.stop(t+fade)}catch{}}
+ const t=Math.max(ctx.currentTime,when??ctx.currentTime);
+ for(const v of c.voices){
+  try{
+   // During rapid changes, an already-retiring source must never be revived.
+   const end=t+fade;
+   if(v.retire&&v.retire.start+v.retire.duration<=end)continue;
+   const level=envelopeValue(v,t);
+   try{if(typeof v.env.gain.cancelAndHoldAtTime==='function')v.env.gain.cancelAndHoldAtTime(t);else v.env.gain.cancelScheduledValues(t)}catch{v.env.gain.cancelScheduledValues(t)}
+   v.env.gain.setValueAtTime(level,t);
+   if(equalPower)for(let i=1;i<=12;i++){const u=i/12;v.env.gain.linearRampToValueAtTime(level*(i===12?0:Math.cos(u*Math.PI/2)),t+fade*u)}
+   else v.env.gain.linearRampToValueAtTime(0,end);
+   v.retire={start:t,duration:fade,level,equalPower};
+   v.node.stop(end+.005);
+  }catch{}
+ }
 }
 function birdGap(c){const ranges=[[32,60],[19,36],[8,18]],r=ranges[c.spacing];return r[0]+Math.random()*(r[1]-r[0])}
-async function loop(c,initial=false){
- if(!running||!c.active||c.pending||c.timer!==null)return;
+async function loop(c,initial=false,transition=null){
+ if(!running||!c.active||c.pending||c.timer!==null||(c.bed&&hasLiveVoice(c)))return;
  const epoch=c.epoch;c.pending=true;
- try{await ensureBuffer(c);if(epoch!==c.epoch)return;c.pending=false;
+ try{if(!c.buffer)await ensureBuffer(c);if(epoch!==c.epoch)return;c.pending=false;
  if(!running||!c.active)return;
  if(initial&&!c.bed){c.timer=setTimeout(()=>{c.timer=null;loop(c)},(5+Math.random()*12)*1000);return}
- const duration=voice(c);if(duration&&!c.bed)c.timer=setTimeout(()=>{c.timer=null;loop(c)},(duration+birdGap(c))*1000);
+ const duration=voice(c,transition);if(duration&&!c.bed)c.timer=setTimeout(()=>{c.timer=null;loop(c)},(duration+birdGap(c))*1000);
  }catch(e){if(epoch!==c.epoch)return;c.pending=false;c.active=false;c.loadFailed=true;message(e.message);persist();render()}
 }
 async function start(){
@@ -185,9 +259,9 @@ async function start(){
  }catch(e){running=false;app.dataset.playing='false';message(e.message||'Unable to start audio.');play.textContent='Start audio';return false}
  finally{starting=false;play.disabled=false;render()}
 }
-function pause(){running=false;app.dataset.playing='false';for(const c of channels.values())clearChannel(c);play.textContent='Resume';message('Paused. Your mix is saved.')}
+function pause(){cancelPendingPreset();running=false;app.dataset.playing='false';for(const c of channels.values())clearChannel(c);play.textContent='Resume';message('Paused. Your mix is saved.')}
 play.addEventListener('click',()=>running?pause():start());
-function toggle(id){const c=channels.get(id);selected=id;c.active=!c.active;if(c.active&&running&&!starting)loop(c,true);else if(!c.active)clearChannel(c);modified();render()}
+function toggle(id){const c=channels.get(id);selected=id;c.active=!c.active;if(c.active){setLevels(c);if(running&&!starting)loop(c,true)}else clearChannel(c);modified();render()}
 function setVolume(c,value){c.level=clamp(value,c.level);setLevels(c);modified();syncChannel(c)}
 function syncChannel(c){
  const tile=$('soundList').querySelector('[data-id="'+c.id+'"]');if(tile){tile.querySelector('small').textContent=c.loadFailed?'Retry available':(c.active?'On':'Off')+' · '+c.level+'%'}
@@ -253,16 +327,16 @@ $('motionIntensity').addEventListener('input',e=>{intensity=clamp(e.target.value
 $('motionLock').addEventListener('click',()=>{locked=!locked;modified();render()});
 function renderPresets(){
  $('builtInPresets').replaceChildren();$('savedPresets').replaceChildren();
- for(const p of presets){const b=document.createElement('button');b.className='preset-choice';b.textContent=p.name;const s=document.createElement('small');s.textContent=p.hint;b.append(s);b.setAttribute('aria-pressed',String(currentPreset===p.id));b.onclick=()=>{applySnapshot(fromPreset(p));$('presetDialog').close();message(p.name+' is ready. '+(running?'Your layers are looping.':'Start audio when ready.'))};$('builtInPresets').append(b)}
+ for(const p of presets){const b=document.createElement('button');b.className='preset-choice';b.textContent=p.name;const s=document.createElement('small');s.textContent=p.hint;b.append(s);b.setAttribute('aria-pressed',String(currentPreset===p.id));b.onclick=()=>{$('presetDialog').close();switchPreset(fromPreset(p))};$('builtInPresets').append(b)}
  if(!saved.length){const p=document.createElement('p');p.className='library-note';p.textContent='Save a mix and it will appear here.';$('savedPresets').append(p)}
  for(const p of saved){
   const row=document.createElement('div');row.className='saved-row';
-  const b=document.createElement('button');b.className='preset-choice';b.textContent=p.name;b.setAttribute('aria-pressed',String(currentPreset===p.id));b.onclick=()=>{applySnapshot({...p.mix,preset:p.id,name:p.name});$('presetDialog').close();message('Restored '+p.name+'.')};
+  const b=document.createElement('button');b.className='preset-choice';b.textContent=p.name;b.setAttribute('aria-pressed',String(currentPreset===p.id));b.onclick=()=>{$('presetDialog').close();switchPreset({...p.mix,preset:p.id,name:p.name})};
   const remove=document.createElement('button');remove.className='remove';remove.textContent='Delete';remove.setAttribute('aria-label','Delete saved mix '+p.name);remove.onclick=()=>{if(confirm('Delete "'+p.name+'" from this device?')){const before=saved;saved=saved.filter(x=>x.id!==p.id);if(!persist(true))saved=before;renderPresets()}};
   row.append(b,remove);$('savedPresets').append(row);
  }
 }
-$('presets').addEventListener('click',()=>{renderPresets();$('presetDialog').showModal()});
+$('presets').addEventListener('click',()=>{if(running&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});renderPresets();$('presetDialog').showModal()});
 $('closePresets').addEventListener('click',()=>$('presetDialog').close());
 $('saveMix').addEventListener('click',()=>{$('mixLabel').value='';$('saveFeedback').textContent='';$('saveDialog').showModal();$('mixLabel').focus()});
 $('closeSave').addEventListener('click',()=>$('saveDialog').close());
@@ -270,6 +344,7 @@ $('saveForm').addEventListener('submit',e=>{
  e.preventDefault();const name=$('mixLabel').value.trim();if(!name)return;
  if(saved.some(x=>x.name.toLowerCase()===name.toLowerCase())){$('saveFeedback').textContent='That name already exists. Choose a new name.';return}
  if(saved.length>=40){$('saveFeedback').textContent='Delete a saved mix before saving another.';return}
+ cancelPendingPreset();
  const id='user-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),oldName=currentName,oldPreset=currentPreset;
  currentName=name;currentPreset=id;const entry={id,name,mix:snapshot()};saved.push(entry);
  if(!persist()){saved.pop();currentName=oldName;currentPreset=oldPreset;$('saveFeedback').textContent='Your browser blocked local storage. This mix could not be saved.';return}
