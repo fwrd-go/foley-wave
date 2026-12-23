@@ -35,6 +35,29 @@
 .stage.motion-locked canvas{touch-action:pan-y}
 .classic-link{display:inline-block;color:var(--muted);font-size:11px;letter-spacing:.045em;font-weight:bold;margin:16px 0 0}
 @media(min-width:700px){.visual-deck{grid-template-columns:1fr 1.15fr}.visual-control{padding:10px 16px;border-bottom:0}.visual-control:first-child{border-right:1px solid var(--line)}}
+
+/* XY signal controls, styled as part of the mixer rather than an added card. */
+.fx-deck{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:9px}
+.fx-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;color:var(--muted);font-size:10px;letter-spacing:.09em;font-weight:800}
+.fx-heading button{min-height:32px;padding:7px 12px}
+.fx-pad{position:relative;height:133px;touch-action:none;cursor:crosshair;overflow:hidden;border:1px solid #66685b;background:
+linear-gradient(90deg,transparent calc(50% - .5px),#d6d3c536 calc(50% - .5px),#d6d3c536 calc(50% + .5px),transparent calc(50% + .5px)),
+linear-gradient(0deg,transparent calc(50% - .5px),#d6d3c536 calc(50% - .5px),#d6d3c536 calc(50% + .5px),transparent calc(50% + .5px)),
+linear-gradient(135deg,#4c5d56 0%,#333b32 40%,#242923 68%,#5c5141 100%)}
+.fx-pad:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fx-quadrant{pointer-events:none;position:absolute;font-size:10px;letter-spacing:.045em;font-weight:800;color:#d6d3c5;text-shadow:0 1px 3px #171a16}
+.fx-tl{left:10px;top:10px}.fx-tr{right:10px;top:10px}.fx-bl{left:10px;bottom:10px}.fx-br{right:10px;bottom:10px}
+.fx-cursor{position:absolute;left:var(--x,0%);top:var(--y,100%);width:25px;height:25px;transform:translate(-50%,-50%);pointer-events:none;border:2px solid #faf7ed;background:#e8e4d634;border-radius:50%;box-shadow:0 0 0 3px #12140f90}
+.fx-cursor:before,.fx-cursor:after{content:'';position:absolute;background:#faf7ed;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fx-cursor:before{width:33px;height:1px}.fx-cursor:after{width:1px;height:33px}
+.fx-inner{position:absolute;inset:17px}
+.fx-precision{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fx-precision label{display:flex;align-items:center;gap:5px;min-width:0;font-size:10px;letter-spacing:.035em;font-weight:800;color:var(--muted)}
+.fx-precision input{min-width:0;flex:1;width:0;margin:0}
+.fx-precision output{color:var(--paper);min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.pad .one-shot-label{color:var(--muted);font-size:10px;letter-spacing:.03em;font-weight:800;text-align:center}
+.pad.one-shot.active .glyph{background:var(--paper)}
+@media(min-width:700px){.fx-deck{padding:12px 16px}.fx-pad{height:140px}}
 </style>
 </head>
 <body>
@@ -52,24 +75,69 @@
 </section>
 <main class="deck" aria-label="Soundscape mixer">
 <div class="head-row"><button class="atmo" id="atmo" aria-pressed="false"><i class="atmo-dot" aria-hidden="true"></i><span id="atmo-text">ATMOSPHERE OFF</span></button><label class="master"><span>MASTER <output id="level-read">80</output></span><input type="range" id="master" min="0" max="100" value="80" aria-label="Master volume"></label></div>
+<section class="fx-deck" aria-label="Space recording effects">
+<div class="fx-heading"><span>SIGNAL FX</span><button type="button" id="reset-fx" class="visual-button">RESET FX</button></div>
+<div class="fx-pad" id="fx-pad" tabindex="0" role="group" aria-label="Effects crosshair: drag up for warble, right for echo, bottom left for unprocessed audio. Arrow keys also adjust."><span class="fx-quadrant fx-tl">WARBLE</span><span class="fx-quadrant fx-tr">WARBLE + ECHO</span><span class="fx-quadrant fx-bl">DRY</span><span class="fx-quadrant fx-br">ECHO</span><div class="fx-inner"><i class="fx-cursor" id="fx-cursor" aria-hidden="true"></i></div></div>
+<div class="fx-precision"><label>WARBLE<input type="range" id="warble" min="0" max="100" value="0" aria-label="Warble amount"><output id="warble-read" for="warble">0%</output></label><label>ECHO<input type="range" id="echo" min="0" max="100" value="0" aria-label="Echo amount"><output id="echo-read" for="echo">0%</output></label></div>
+</section>
 <div class="section-label"><span>NASA RECORDINGS</span><span>LEVEL / LOOP</span></div>
 <div id="pads"></div>
-<div class="bottom"><div id="status" class="status" role="status">Tap a recording or turn on the atmosphere.</div><button class="stop-all" id="all-stop">STOP ALL</button></div>
+<div class="bottom"><div id="status" class="status" role="status">Tap a texture to loop it, or turn on the atmosphere.</div><button class="stop-all" id="all-stop">STOP ALL</button></div>
 </main>
 <section class="rec-deck" aria-label="Record your soundscape"><button class="record-btn" id="record" aria-pressed="false">● RECORD</button><span class="clock" id="clock">00:00</span><button id="listen" disabled>LISTEN</button><button id="save" class="save" disabled>SAVE AUDIO</button></section>
-<a class="classic-link" href="classic.html">PLAY CLASSIC V8</a><details><summary>Sources &amp; import audio</summary><p><label>Import your own recordings <input id="files" type="file" accept="audio/*" multiple></label></p><p>Original recordings: <a href="https://www.nasa.gov/historical-sounds/">NASA historical sounds</a> and the University of Iowa. <a href="assets/audio/nasa/credits.json">Recording credits &amp; validation</a> · <a href="https://space.physics.uiowa.edu/plasma-wave/space-audio/citation.html">Space Audio attribution</a>. Please retain source credits when sharing mixes. Scientific data may be sonified. Independent creative project; no NASA endorsement. Voyager remains unavailable.</p></details>
+<a class="classic-link" href="classic.html">PLAY CLASSIC V8</a><details><summary>Sources &amp; import audio</summary><p><label>Import your own recordings <input id="files" type="file" accept="audio/*" multiple></label></p><p>Original recordings: <a href="https://www.nasa.gov/historical-sounds/">NASA historical sounds</a> and the University of Iowa. <a href="assets/audio/nasa/credits.json">Recording credits &amp; validation</a> · <a href="https://space.physics.uiowa.edu/plasma-wave/space-audio/citation.html">Space Audio attribution</a>. Please retain source credits when sharing mixes. Signal FX add creative processing to the source audio; scientific data may be sonified. Independent creative project; no NASA endorsement. Voyager remains unavailable.</p></details>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), TAU=2*Math.PI, PHI=(Math.sqrt(5)+1)/2;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));const approach=(v,t,dt,tau)=>v+(t-v)*(1-Math.exp(-dt/tau));
-const library=[{name:'Saturn',color:'#c3a470',rgb:[195,164,112],level:58},{name:'Jupiter',color:'#b57562',rgb:[181,117,98],level:43},{name:'Enceladus',color:'#7c9b93',rgb:[124,155,147],level:59},{name:'Kepler',color:'#aaa67d',rgb:[170,166,125],level:58},{name:'Apollo',color:'#dbd0b6',rgb:[219,208,182],level:68}];
+const library=[{name:'Saturn',color:'#c3a470',rgb:[195,164,112],level:58},{name:'Jupiter',color:'#b57562',rgb:[181,117,98],level:43},{name:'Enceladus',color:'#7c9b93',rgb:[124,155,147],level:59},{name:'Kepler',color:'#aaa67d',rgb:[170,166,125],level:58},{name:'Apollo',color:'#dbd0b6',rgb:[219,208,182],level:68,oneShot:true}];
 let ac,mix,master,analyser,destination,unlockPending=null,bedBus,bedRunning=false,bedPending=false,bedGeneration=0,bedTimer=null,bedNext=0,bedIndex=0,bedNodes=new Set(),rec,recChunks=[],take,recClock,recStart,player,playerNode,playerURL,recordPending=false;
+let sampleBus,fxDry,fxWet,warbleDelay,warbleWet,warbleLFO,warbleDepth,echoDelay,echoFilter,echoFeedback,echoWet,warpMix,fxSilenced=false;
+let fxX=0,fxY=0;
+function buildFX(){
+  // Dry, vibrato and filtered feedback paths are limited and smoothed; only recording voices pass through this graph.
+  sampleBus=ac.createGain();fxDry=ac.createGain();fxDry.gain.value=1;warpMix=ac.createGain();
+  warbleDelay=ac.createDelay(.07);warbleDelay.delayTime.value=.019;warbleWet=ac.createGain();warbleWet.gain.value=0;
+  warbleLFO=ac.createOscillator();warbleLFO.type='sine';warbleLFO.frequency.value=.8;warbleDepth=ac.createGain();warbleDepth.gain.value=0;
+  warbleLFO.connect(warbleDepth);warbleDepth.connect(warbleDelay.delayTime);warbleLFO.start();
+  sampleBus.connect(fxDry);fxDry.connect(warpMix);sampleBus.connect(warbleDelay);warbleDelay.connect(warbleWet);warbleWet.connect(warpMix);
+  warpMix.connect(mix);
+  echoDelay=ac.createDelay(1.0);echoDelay.delayTime.value=.29;echoFilter=ac.createBiquadFilter();echoFilter.type='lowpass';echoFilter.frequency.value=3100;
+  echoFeedback=ac.createGain();echoFeedback.gain.value=0;echoWet=ac.createGain();echoWet.gain.value=0;
+  warpMix.connect(echoDelay);echoDelay.connect(echoFilter);echoFilter.connect(echoFeedback);echoFeedback.connect(echoDelay);echoFilter.connect(echoWet);echoWet.connect(mix);
+  applyFX();
+}
+function smoothParam(param,value,tau=.055){if(ac&&param)param.setTargetAtTime(value,ac.currentTime,tau)}
+function applyFX(){
+  if(!sampleBus)return;const y=fxY,x=fxX;
+  // Modulated short delay produces true pitch warble; delay feedback creates a spacious echo.
+  smoothParam(fxDry.gain,1-y*.95);smoothParam(warbleWet.gain,y*.95);smoothParam(warbleDepth.gain,.010*y);smoothParam(warbleLFO.frequency,.65+1.85*y,.10);
+  smoothParam(echoDelay.delayTime,.24+.32*x,.12);smoothParam(echoFilter.frequency,3300-x*1500,.12);
+  smoothParam(echoWet.gain,fxSilenced?0:x*.54);smoothParam(echoFeedback.gain,fxSilenced?0:x*.58);
+}
+function updateFX(x,y,fromUser=true){
+  fxX=clamp(x,0,1);fxY=clamp(y,0,1);if(fromUser)fxSilenced=false;
+  $('echo').value=Math.round(fxX*100);$('warble').value=Math.round(fxY*100);
+  $('echo-read').textContent=Math.round(fxX*100)+'%';$('warble-read').textContent=Math.round(fxY*100)+'%';
+  $('fx-cursor').style.setProperty('--x',(fxX*100)+'%');$('fx-cursor').style.setProperty('--y',((1-fxY)*100)+'%');applyFX();
+}
+function silenceFX(){fxSilenced=true;applyFX()}
+const xy=$('fx-pad');let fxPointer=null;
+function moveFX(event){const r=xy.getBoundingClientRect(),inset=17;updateFX((event.clientX-r.left-inset)/Math.max(1,r.width-2*inset),1-(event.clientY-r.top-inset)/Math.max(1,r.height-2*inset))}
+xy.addEventListener('pointerdown',e=>{fxPointer=e.pointerId;xy.setPointerCapture(e.pointerId);moveFX(e)});
+xy.addEventListener('pointermove',e=>{if(e.pointerId===fxPointer)moveFX(e)});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])xy.addEventListener(event,()=>{fxPointer=null});
+xy.addEventListener('keydown',e=>{let x=fxX,y=fxY;if(e.key==='ArrowLeft')x-=.05;else if(e.key==='ArrowRight')x+=.05;else if(e.key==='ArrowDown')y-=.05;else if(e.key==='ArrowUp')y+=.05;else if(e.key==='Home'){x=0;y=0}else return;e.preventDefault();updateFX(x,y)});
+$('echo').oninput=()=>updateFX(+$('echo').value/100,fxY);
+$('warble').oninput=()=>updateFX(fxX,+$('warble').value/100);
+$('reset-fx').onclick=()=>updateFX(0,0);
+updateFX(0,0,false);
 let waveform,frequency;let lastPlayColor=[195,164,112], visualImpulse=0;const pads=[];
 function status(msg){$('status').textContent=msg}
 function init(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio is unsupported in this browser.');
-  ac=new AC({latencyHint:'interactive'});mix=ac.createGain();bedBus=ac.createGain();bedBus.gain.value=.68;bedBus.connect(mix);
+  ac=new AC({latencyHint:'interactive'});mix=ac.createGain();buildFX();bedBus=ac.createGain();bedBus.gain.value=.68;bedBus.connect(mix);
   const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-17;compressor.knee.value=20;compressor.ratio.value=4;compressor.attack.value=.012;compressor.release.value=.24;
   master=ac.createGain();master.gain.value=+$('master').value/100*.83;analyser=ac.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.62;
   mix.connect(compressor);compressor.connect(master);master.connect(analyser);analyser.connect(ac.destination);
@@ -104,33 +172,34 @@ $('atmo').onclick=async()=>{
 async function getBuffer(p){if(p.buffer)return p.buffer;if(p.pending)return p.pending;p.pending=(async()=>{const r=await fetch(p.url);if(!r.ok)throw Error('Recording unavailable (HTTP '+r.status+').');const decoded=await ac.decodeAudioData(await r.arrayBuffer());if(!decoded.duration)throw Error('Empty recording.');return p.buffer=decoded})();try{return await p.pending}finally{p.pending=null}}
 // Build a runtime-only crossfaded loop. The validated source files remain intact.
 function loopBuffer(p){if(p.loopBuffer)return p.loopBuffer;const b=p.buffer,n=b.length,fade=Math.min(Math.floor(b.sampleRate*.24),Math.floor(n/4));if(fade<2)return b;const out=ac.createBuffer(b.numberOfChannels,n-fade,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const src=b.getChannelData(c),dst=out.getChannelData(c);dst.set(src.subarray(0,n-fade));for(let i=0;i<fade;i++){const t=i/(fade-1),w=.5-.5*Math.cos(Math.PI*t);dst[i]=src[n-fade+i]*(1-w)+src[i]*w}}return p.loopBuffer=out}
-function setPadUI(p,active,loading=false){p.el.classList.toggle('active',active);p.trigger.setAttribute('aria-pressed',String(active));p.trigger.disabled=loading;p.glyph.textContent=loading?'…':active?'■':'▶';p.trigger.setAttribute('aria-label',(active?'Stop ':'Play ')+p.name);p.loopButton.setAttribute('aria-pressed',String(p.loop));}
+function setPadUI(p,active,loading=false){p.el.classList.toggle('active',active);if(!p.oneShot)p.trigger.setAttribute('aria-pressed',String(active));p.trigger.disabled=loading;p.glyph.textContent=loading?'…':p.oneShot?'▶':active?'■':'▶';p.trigger.setAttribute('aria-label',p.oneShot?'Trigger '+p.name:(active?'Stop ':'Play ')+p.name);if(!p.oneShot)p.loopButton.setAttribute('aria-pressed',String(p.loop));}
 function release(v,fade=.12){if(!v||!ac)return;const t=ac.currentTime;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,fade/4);v.s.stop(t+fade+.025)}catch(e){}}
 function stopPad(p){p.generation++;p.loading=false;const v=p.voice;p.voice=null;release(v);setPadUI(p,false)}
 function startVoice(p,offset=0){
   const b=p.loop?loopBuffer(p):p.buffer,t=ac.currentTime,s=ac.createBufferSource(),g=ac.createGain(),v={s,g,started:t,offset,duration:b.duration};s.buffer=b;s.loop=p.loop;
   offset=p.loop?((offset%b.duration)+b.duration)%b.duration:clamp(offset,0,Math.max(0,b.duration-.02));v.offset=offset;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p.level/100,t+.065);
   if(!p.loop&&b.duration-offset>.15){g.gain.setValueAtTime(p.level/100,t+b.duration-offset-.07);g.gain.linearRampToValueAtTime(0,t+b.duration-offset)}
-  s.connect(g);g.connect(mix);p.voice=v;s.onended=()=>{s.disconnect();g.disconnect();if(p.voice===v){p.voice=null;setPadUI(p,false);if(!pads.some(q=>q.voice)&&!bedRunning)status('Ready. Tap a recording to play it again.')}};s.start(t,offset);setPadUI(p,true);lastPlayColor=p.rgb;visualImpulse=Math.max(visualImpulse,.78);status(p.name+(p.loop?' looping':' playing')+(p.imported?'':' — original recording.'));
+  s.connect(g);if(p.oneShot){g.connect(mix)}else{fxSilenced=false;applyFX();g.connect(sampleBus)}p.voice=v;s.onended=()=>{s.disconnect();g.disconnect();if(p.voice===v){p.voice=null;setPadUI(p,false);if(!pads.some(q=>q.voice)&&!bedRunning)status('Ready. Tap a recording to play it again.')}};s.start(t,offset);setPadUI(p,true);lastPlayColor=p.rgb;visualImpulse=Math.max(visualImpulse,.78);status(p.name+(p.loop?' looping':' playing')+(p.imported?'':' — original recording.'));
 }
 async function playPad(p){
-  if(p.voice||p.loading){stopPad(p);status(p.name+' stopped.');return}
+  if(p.loading)return;
+  if(p.voice){if(p.oneShot){const old=p.voice;p.voice=null;release(old,.07);startVoice(p);return}stopPad(p);status(p.name+' stopped.');return}
   const generation=++p.generation;p.loading=true;setPadUI(p,false,true);
   try{await enableAudio();await getBuffer(p);if(generation!==p.generation)return;p.loading=false;startVoice(p)}catch(e){if(generation===p.generation){p.loading=false;setPadUI(p,false);status(p.name+': '+e.message)}}
 }
 function makePad(info,buffer=null){
-  const p={...info,buffer,url:info.url||'assets/audio/nasa/'+info.name.toLowerCase()+'.mp3',loop:false,generation:0,voice:null,pending:null};pads.push(p);
-  p.el=document.createElement('div');p.el.className='pad';p.el.style.setProperty('--pigment',p.color);
+  const p={...info,buffer,url:info.url||'assets/audio/nasa/'+info.name.toLowerCase()+'.mp3',loop:info.oneShot?false:!info.imported,generation:0,voice:null,pending:null};pads.push(p);
+  p.el=document.createElement('div');p.el.className=p.oneShot?'pad one-shot':'pad';p.el.style.setProperty('--pigment',p.color);
   p.trigger=document.createElement('button');p.trigger.className='trigger';p.trigger.type='button';p.glyph=document.createElement('span');p.glyph.className='glyph';p.glyph.setAttribute('aria-hidden','true');const n=document.createElement('span');n.className='name';n.textContent=p.name.toUpperCase();p.trigger.append(p.glyph,n);
   const volume=document.createElement('input');volume.type='range';volume.min=0;volume.max=100;volume.value=p.level;volume.setAttribute('aria-label',p.name+' volume');
-  p.loopButton=document.createElement('button');p.loopButton.className='loop';p.loopButton.type='button';p.loopButton.textContent='LOOP';p.loopButton.setAttribute('aria-label','Loop '+p.name);
+  p.loopButton=document.createElement(p.oneShot?'span':'button');if(p.oneShot){p.loopButton.className='one-shot-label';p.loopButton.textContent='ONE SHOT'}else{p.loopButton.className='loop';p.loopButton.type='button';p.loopButton.textContent='LOOP';p.loopButton.setAttribute('aria-label','Loop '+p.name)}
   p.el.append(p.trigger,volume,p.loopButton);$('pads').append(p.el);setPadUI(p,false);
   p.trigger.onclick=()=>playPad(p);volume.oninput=()=>{p.level=+volume.value;if(p.voice){const t=ac.currentTime;p.voice.g.gain.cancelScheduledValues(t);p.voice.g.gain.setTargetAtTime(p.level/100,t,.06)}};
-  p.loopButton.onclick=()=>{p.loop=!p.loop;p.loopButton.setAttribute('aria-pressed',String(p.loop));if(p.voice){const old=p.voice,offset=(old.offset+ac.currentTime-old.started)%old.duration;release(old,.15);startVoice(p,offset)}else status(p.name+': '+(p.loop?'loop mode. Tap play.':'one-shot mode.'))};
+  if(!p.oneShot)p.loopButton.onclick=()=>{p.loop=!p.loop;p.loopButton.setAttribute('aria-pressed',String(p.loop));if(p.voice){const old=p.voice,offset=(old.offset+ac.currentTime-old.started)%old.duration;release(old,.15);startVoice(p,offset)}else status(p.name+': '+(p.loop?'loop mode. Tap play.':'one-shot mode.'))};
 }
 library.forEach(info=>makePad(info));
 function stopPlayer(){if(player){player.pause();if(playerNode)try{playerNode.disconnect()}catch(e){};player.src='';player=null;playerNode=null}if(playerURL){URL.revokeObjectURL(playerURL);playerURL=null}}
-function stopAll(){stopBed();pads.forEach(stopPad);stopPlayer();visualImpulse=0;status('All sounds stopped.')}
+function stopAll(){stopBed();pads.forEach(stopPad);silenceFX();stopPlayer();visualImpulse=0;status('All sounds stopped.')}
 $('all-stop').onclick=stopAll;
 $('files').onchange=async e=>{try{await enableAudio();for(const f of e.target.files){try{let b=await ac.decodeAudioData(await f.arrayBuffer());makePad({name:f.name.replace(/\.[^.]+$/,''),color:'#bcb7a3',rgb:[188,183,163],level:60,imported:true},b);status('Imported '+f.name)}catch(err){status('Could not decode '+f.name)}}}catch(err){status(err.message)}e.target.value=''};
 function clockText(sec){const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
