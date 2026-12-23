@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14241b">
 <title>BRD — Foley Wave</title>
-<link rel="stylesheet" href="style.css?v=spine1">
+<link rel="stylesheet" href="style.css?v=spine3">
 </head>
 <body>
 <main class="experience" id="experience" data-habitat="maine" data-phase="dawn">
@@ -15,7 +15,7 @@
   <div class="shade" aria-hidden="true"></div>
   <header class="header">
     <div><a class="back" href="../">FOLEY WAVE</a><h1>BRD<span>.</span></h1><p>Nature is your instrument.</p></div>
-    <div class="place"><span id="habitatName">MAINE LAKES</span><strong id="clock">06:00</strong></div>
+    <div class="place"><span id="habitatName">MAINE LAKES</span><strong id="clock">06:00</strong><button class="note-link" id="open-note" type="button" aria-haspopup="dialog">A NOTE</button></div>
   </header>
   <section class="spine" aria-label="Your looping soundscape">
     <div class="spine-top"><h2 id="mixName">Still water</h2><button id="mix" class="library-button" aria-controls="mixer" aria-expanded="false">All sounds <span id="activeCount">2</span></button></div>
@@ -51,6 +51,19 @@
     <div class="record-row"><button id="record" class="record"><span></span> Record</button><span id="recordTime" aria-live="polite"></span><a id="download" hidden download>Save audio</a><a id="downloadCredits" hidden download>Save credits</a><button id="sources" class="source-button">Sources</button></div>
     <p class="library-note">Every layer loops until you turn it off. Individual bird calls have space between them.</p>
   </aside>
+
+  <dialog id="welcome" class="welcome" aria-labelledby="note-title">
+    <h2 id="note-title">A little space<br>for you.</h2>
+    <p>I made this for the people I care about. I hope these sounds help you feel calm and collected as we head into the new year.</p>
+    <p>Make this space yours.</p><p class="signature">— Steph</p>
+    <p class="concept"><strong>The world is your instrument.</strong><span>Foley Wave turns the sounds around us into music. Explore the natural world — layer bird calls and ambient field recordings.</span></p>
+    <ul class="intro-guide">
+      <li><span class="mini">1</span><span><b>Begin with a mix.</b> Start listening, or choose a mood in Mixes.</span></li>
+      <li><span class="mini">2</span><span><b>Shape your sound.</b> Tap a layer to turn it on or off. Adjust its volume.</span></li>
+      <li><span class="mini">3</span><span><b>Make it yours.</b> Change the landscape, save a mix, or record audio in All sounds.</span></li>
+    </ul>
+    <button type="button" class="enter" id="begin-listening">START LISTENING</button><button type="button" class="quiet-entry" id="begin-quiet">ENTER QUIETLY</button>
+  </dialog>
   <dialog id="presetDialog">
     <div class="credit-head"><h2>Mixes</h2><button id="closePresets" class="close" aria-label="Close mixes">×</button></div>
     <h3>Start with a mood</h3><div id="builtInPresets" class="preset-list"></div>
@@ -63,6 +76,6 @@
   </dialog>
   <dialog id="credits"><div class="credit-head"><h2>Sound & image sources</h2><button id="closeCredits" class="close" aria-label="Close sources">×</button></div><p>Real field recordings, not synthesized bird calls. Habitats are creative soundscapes; not every sound was recorded in the depicted location. Recordings were trimmed, softly filtered, normalized and converted to MP3. If you share a recording containing an attribution-licensed sample, include its credit file.</p><ul id="creditList"></ul></dialog>
 </main>
-<script src="app.js?v=spine2"></script>
+<script src="app.js?v=spine3"></script>
 </body>
 </html>

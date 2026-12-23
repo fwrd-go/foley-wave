@@ -418,3 +418,15 @@ const previous=loadStorage();
 applySnapshot(previous||fromPreset(presets[0]),false);
 if(previous)message('Your last mix is ready. Tap Start audio.');
 else if(!storageUsable)message('Local presets are unavailable in this browser.');
+
+// The same personal welcome as Cosmic, with an independent BRD session flag.
+// Audio never starts until the listener chooses it.
+const welcome=$('welcome'),noteKey='foley-wave-brd-note-v1';
+function markNoteSeen(){try{sessionStorage.setItem(noteKey,'seen')}catch{}}
+function dismissNote(){markNoteSeen();if(welcome.open)welcome.close()}
+$('begin-listening').addEventListener('click',()=>{dismissNote();if(!running&&!starting&&audioSupported())start()});
+$('begin-quiet').addEventListener('click',dismissNote);
+$('open-note').addEventListener('click',()=>{if(!welcome.open)welcome.showModal()});
+welcome.addEventListener('cancel',markNoteSeen);
+let seenNote=false;try{seenNote=sessionStorage.getItem(noteKey)==='seen'}catch{}
+if(!seenNote)welcome.showModal();
