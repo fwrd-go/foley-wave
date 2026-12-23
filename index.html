@@ -60,7 +60,7 @@ linear-gradient(135deg,#4c5d56 0%,#333b32 40%,#242923 68%,#5c5141 100%)}
 @media(min-width:700px){.fx-deck{padding:12px 16px}.fx-pad{height:140px}}
 
 /* Mission Control. One spine, alternating signal channels, one focused editor. */
-:root{--ink:#090c15;--surface:#111622;--line:#30374a;--paper:#f0f1f7;--muted:#a5adc1;--accent:#8797ff;--sage:#63dac1;--first-color:#5469f5;--second-color:#ff786a}
+:root{--ink:#090c15;--surface:#111622;--line:#30374a;--paper:#f0f1f7;--muted:#a5adc1;--accent:#b09af8;--sage:#63dac1;--first-color:#a17af5;--second-color:#43cdb1}
 body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper)}h1{letter-spacing:-.075em}
 .stage{border-color:#353b54;background:#0a0c17}.stage-overlay span,.stage-overlay .meter-wrap{background:#090c15e0;color:var(--paper)}
 .tunnel-settings{margin:0;border:0;border-inline:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:#111622}
@@ -72,7 +72,7 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 .head-row{display:grid;grid-template-columns:1fr 1fr;min-height:0;gap:13px;padding:10px 12px;align-items:end}
 .atmo-bank,.master-bank{display:grid;min-width:0;gap:5px}
 .atmo{display:flex;justify-content:space-between;gap:6px;min-height:39px;width:100%;border:1px solid #48516c;padding:7px 8px;font-size:10px;letter-spacing:.045em}
-.atmo-dot{background:#7a829c}.atmo[aria-pressed=true]{background:#dce5ff;color:#090c15;border-color:#dce5ff}.atmo[aria-pressed=true] .atmo-dot{background:#3459d9;box-shadow:0 0 0 3px #3459d930}
+.atmo-dot{background:#7a829c}.atmo[aria-pressed=true]{background:#dce5ff;color:#090c15;border-color:#dce5ff}.atmo[aria-pressed=true] .atmo-dot{background:#29977e;box-shadow:0 0 0 3px #29977e30}
 .level-control{display:grid;gap:4px;min-width:0;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.055em}
 .level-control span{display:flex;justify-content:space-between;gap:5px;align-items:center}.level-control output{color:var(--paper);font-variant-numeric:tabular-nums}
 .level-control input{width:100%;margin:0;height:23px}
@@ -97,8 +97,8 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 .trigger{display:grid;place-items:center;min-height:44px;width:44px;min-width:44px;padding:0;flex:0 0 44px;position:relative;overflow:visible}
 .trigger .glyph{position:relative;display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:50%;background:radial-gradient(circle at 32% 27%,color-mix(in srgb,var(--pigment) 76%,white) 0%,var(--pigment) 36%,color-mix(in srgb,var(--pigment) 36%,#091122) 90%);color:#080b15;box-shadow:inset -3px -5px 8px #080c1659;isolation:isolate;overflow:visible;font-size:12px;font-weight:950;}
 .trigger .glyph:after{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid #ffffff2c;pointer-events:none}
-.pad[data-channel="saturn"] .glyph:after{inset:13px -7px;transform:rotate(-25deg);border:2px solid #cbcaff9c;border-radius:50%;box-shadow:0 0 0 1px #10152366}
-.pad[data-channel="jupiter"] .glyph{background:repeating-linear-gradient(167deg,var(--pigment) 0 5px,#b34e6277 5px 9px,var(--pigment) 9px 12px),var(--pigment)}
+.pad[data-channel="saturn"] .glyph:after{inset:13px -7px;transform:rotate(-25deg);border:2px solid #dfc9ff9c;border-radius:50%;box-shadow:0 0 0 1px #10152366}
+.pad[data-channel="jupiter"] .glyph{background:repeating-linear-gradient(167deg,var(--pigment) 0 5px,#27796577 5px 9px,var(--pigment) 9px 12px),var(--pigment)}
 .pad[data-channel="chorus"] .glyph:after,.pad[data-channel="whistler"] .glyph:after,.pad[data-channel="hiss"] .glyph:after{inset:5px;border:2px dashed #12172980}
 .pad[data-channel="apollo"] .glyph{border-radius:2px;background:#dbe5f8;box-shadow:none}
 .trigger[aria-pressed=true] .glyph,.pad.one-shot.active .glyph{color:var(--paper);background:#12182a;box-shadow:0 0 0 2px var(--pigment),0 0 10px #ffffff25}
@@ -109,7 +109,7 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 .channel-select .channel-fx{font-size:9px;line-height:1.05;white-space:nowrap;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
 .channel-fx b{color:var(--paper);font-weight:900}
 .pad.active .channel-state{color:var(--paper)}
-.channel-editor{--selected:#8797ff;min-width:0;padding:10px;border:1px solid var(--line);border-top:3px solid var(--selected);background:#0b101c;display:grid;gap:9px}
+.channel-editor{--selected:#b09af8;min-width:0;padding:10px;border:1px solid var(--line);border-top:3px solid var(--selected);background:#0b101c;display:grid;gap:9px}
 .editor-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .editor-label{display:grid;gap:3px;min-width:0}
 .editor-label>span{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.075em}
@@ -131,14 +131,14 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 
 
 /* A quiet, intentional first entrance: no audio until the visitor chooses it. */
-.welcome{max-width:430px;width:calc(100% - 32px);max-height:calc(100dvh - 28px);border:1px solid #677496;border-top:5px solid #8495ff;padding:24px 21px 18px;color:var(--paper);background:#101626;box-shadow:0 15px 70px #000a;overflow:auto}
+.welcome{max-width:430px;width:calc(100% - 32px);max-height:calc(100dvh - 28px);border:1px solid #677496;border-top:5px solid #b09af8;padding:24px 21px 18px;color:var(--paper);background:#101626;box-shadow:0 15px 70px #000a;overflow:auto}
 .welcome::backdrop{background:#070a12d9;backdrop-filter:blur(7px)}
 .welcome h2{font-size:clamp(27px,7vw,36px);line-height:.97;letter-spacing:-.055em;font-weight:950;margin:0 0 15px}
 .welcome p{font-size:15px;line-height:1.48;margin:0 0 12px;color:#e3e6ef}
-.welcome .signature{color:#a7b5ff;font-weight:850;margin-bottom:17px}
+.welcome .signature{color:#c9b7fa;font-weight:850;margin-bottom:17px}
 .welcome .concept{display:grid;gap:5px;margin:0 0 14px;padding-top:12px;border-top:1px solid #414c68}.welcome .concept strong{font-size:17px;line-height:1.13;letter-spacing:-.025em;color:var(--paper)}.welcome .concept span{font-size:12px;line-height:1.4;color:#c8d0e5}.welcome .intro-guide{padding:13px 0 0;border-top:1px solid #414c68;display:grid;gap:9px;margin:0 0 17px;list-style:none}
 .intro-guide li{display:grid;grid-template-columns:23px minmax(0,1fr);gap:7px;align-items:start;color:#c8d0e5;line-height:1.35;font-size:12px}
-.intro-guide b{color:var(--paper)}.intro-guide .mini{color:#9cafff;display:grid;place-items:center;height:21px;border:1px solid #61719b;font-weight:900}
+.intro-guide b{color:var(--paper)}.intro-guide .mini{color:#c1adf8;display:grid;place-items:center;height:21px;border:1px solid #61719b;font-weight:900}
 .welcome .enter{display:block;width:100%;min-height:46px;color:#0b1020;background:#d9e2ff;font-size:12px;letter-spacing:.06em}
 .welcome .quiet-entry{display:block;min-height:44px;width:100%;color:#b8c4e1;font-size:11px;letter-spacing:.04em}
 .note-link{margin:0;padding:3px 0 0;color:var(--paper);font-size:10px;letter-spacing:.1em;min-height:24px;text-align:right;text-decoration:underline;text-underline-offset:3px}
@@ -155,7 +155,7 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 </div>
 <div class="visual-control">
 <div class="visual-heading"><label for="color-balance">COLOR BLEND</label><div class="mode-group" role="group" aria-label="Tunnel color mode"><button type="button" class="visual-button" id="auto-colors" aria-pressed="true">AUTO</button><button type="button" class="visual-button" id="custom-colors" aria-pressed="false">CUSTOM</button></div></div>
-<div class="blend-row"><input type="color" id="color-first" value="#5469f5" aria-label="First tunnel color" title="First tunnel color"><label class="blend-track" id="blend-track" style="--first:#5469f5;--second:#ff786a"><input type="range" id="color-balance" min="0" max="100" value="50" aria-label="Tunnel color balance" title="Blend the two colors"><output id="blend-read" for="color-balance">50 / 50</output></label><input type="color" id="color-second" value="#ff786a" aria-label="Second tunnel color" title="Second tunnel color"></div>
+<div class="blend-row"><input type="color" id="color-first" value="#a17af5" aria-label="First tunnel color" title="First tunnel color"><label class="blend-track" id="blend-track" style="--first:#a17af5;--second:#43cdb1"><input type="range" id="color-balance" min="0" max="100" value="50" aria-label="Tunnel color balance" title="Blend the two colors"><output id="blend-read" for="color-balance">50 / 50</output></label><input type="color" id="color-second" value="#43cdb1" aria-label="Second tunnel color" title="Second tunnel color"></div>
 </div>
 </section></details>
 <main class="deck" aria-label="Soundscape mixer">
@@ -184,9 +184,9 @@ body{max-width:920px;padding-top:17px}header{border-bottom:2px solid var(--paper
 'use strict';
 const $=id=>document.getElementById(id), TAU=2*Math.PI, PHI=(Math.sqrt(5)+1)/2;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));const approach=(v,t,dt,tau)=>v+(t-v)*(1-Math.exp(-dt/tau));
-const library=[{name:'Saturn',color:'#5469f5',rgb:[84,105,245],level:38},{name:'Jupiter',color:'#ff786a',rgb:[255,120,106],level:32},{name:'Enceladus',color:'#55d1be',rgb:[85,209,190],level:34},{name:'Europa',color:'#779cf7',rgb:[119,156,247],level:32},{name:'Kepler',color:'#a78bfa',rgb:[167,139,250],level:30},{name:'Juno',color:'#ff9275',rgb:[255,146,117],level:28},{name:'Chorus',color:'#54bdd0',rgb:[84,189,208],level:27},{name:'Whistler',color:'#c891e7',rgb:[200,145,231],level:25},{name:'Hiss',color:'#91b4cf',rgb:[145,180,207],level:22},{name:'Apollo',color:'#dbe5f8',rgb:[219,229,248],level:42,oneShot:true}];
+const library=[{name:'Saturn',color:'#a17af5',rgb:[161,122,245],level:38},{name:'Jupiter',color:'#43cdb1',rgb:[67,205,177],level:32},{name:'Enceladus',color:'#48b99e',rgb:[72,185,158],level:34},{name:'Europa',color:'#83cdd9',rgb:[131,205,217],level:32},{name:'Kepler',color:'#c1a4f3',rgb:[193,164,243],level:30},{name:'Juno',color:'#deb56e',rgb:[222,181,110],level:28},{name:'Chorus',color:'#5bbec8',rgb:[91,190,200],level:27},{name:'Whistler',color:'#ba83d9',rgb:[186,131,217],level:25},{name:'Hiss',color:'#9bcac2',rgb:[155,202,194],level:22},{name:'Apollo',color:'#dbe5f8',rgb:[219,229,248],level:42,oneShot:true}];
 let ac,mix,master,analyser,destination,unlockPending=null,bedBus,bedRunning=false,bedPending=false,bedGeneration=0,bedTimer=null,bedNext=0,bedIndex=0,bedNodes=new Set(),rec,recChunks=[],take,recClock,recStart,player,playerNode,playerURL,recordPending=false;
-let waveform,frequency;let lastPlayColor=[84,105,245], visualImpulse=0;const pads=[];
+let waveform,frequency;let lastPlayColor=[161,122,245], visualImpulse=0;const pads=[];
 let selected=null;
 let atmoLevel=.60;
 function smoothParam(param,value,tau=.045){if(ac&&param)param.setTargetAtTime(value,ac.currentTime,tau)}
@@ -352,9 +352,9 @@ $('save').onclick=()=>{if(!take)return;const url=URL.createObjectURL(take),a=doc
 // GOLDEN-RATIO TUNNEL: a genuine perspective tube, curving in space and banking with its centerline.
 // Broad/narrow physical bands use 1/phi proportions; camera speed, breathing, bank and light react to mixed audio.
 const canvas=$('visual'),ctx=canvas.getContext('2d',{alpha:false});const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-let W=0,H=0,travel=0,last=0,energy=0,low=0,mid=0,high=0,transient=0,slowEnergy=0,speed=0,bank=0,twist=0,steerX=0,steerY=0,touchX=0,touchY=0,dragging=false,tint=[84,105,245],lastMeter=0;
+let W=0,H=0,travel=0,last=0,energy=0,low=0,mid=0,high=0,transient=0,slowEnergy=0,speed=0,bank=0,twist=0,steerX=0,steerY=0,touchX=0,touchY=0,dragging=false,tint=[161,122,245],lastMeter=0;
 // Only visual state is new; the validated recordings and mixer above are unchanged.
-let motionLocked=reduced.matches, motionIntensity=1, customColors=false, paletteA=[84,105,245],paletteB=[255,120,106],blendAmount=.5,paletteRange=1;
+let motionLocked=reduced.matches, motionIntensity=1, customColors=false, paletteA=[161,122,245],paletteB=[67,205,177],blendAmount=.5,paletteRange=1;
 let viewEnergy=0,viewLow=0,viewHigh=0,viewTransient=0,viewMid=0;
 const rgbFromHex=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const hexFromRgb=rgb=>'#'+rgb.map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('');
@@ -384,8 +384,8 @@ $('custom-colors').onclick=()=>setColorMode(true);
 for(const id of ['color-first','color-second','color-balance'])$(id).oninput=()=>setColorMode(true);
 function automaticPalette(){
   const active=pads.filter(p=>p.voice&&p.level>0);
-  if(!active.length)return{a:[84,105,245],b:[255,120,106],balance:.5,range:1};
-  if(active.length===1)return{a:active[0].rgb,b:[84,105,245],balance:.22,range:1};
+  if(!active.length)return{a:[161,122,245],b:[67,205,177],balance:.5,range:1};
+  if(active.length===1)return{a:active[0].rgb,b:active[0].name==='Saturn'?[67,205,177]:[161,122,245],balance:.22,range:1};
   const split=Math.ceil(active.length/2),a=[0,0,0],b=[0,0,0];let wa=0,wb=0;
   for(let i=0;i<active.length;i++){const p=active[i],w=p.level/100,target=i<split?a:b;for(let j=0;j<3;j++)target[j]+=p.rgb[j]*w;if(i<split)wa+=w;else wb+=w}
   return{a:a.map(v=>v/wa),b:b.map(v=>v/wb),balance:wb/(wa+wb),range:1};
