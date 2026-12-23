@@ -8,33 +8,35 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="experience" id="experience" data-habitat="water" data-phase="dawn">
-  <div class="landscape" id="landscape" role="img" aria-label="A sunrise reflected in a still lake"></div>
+<main class="experience" id="experience" data-habitat="maine" data-phase="dawn">
+  <div class="landscape" id="landscape" role="img" aria-label="Jordan Pond, Acadia National Park, Maine, at sunset"></div>
+  <div class="landscape-fade" id="landscapeFade" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="shade" aria-hidden="true"></div>
   <header class="header">
     <div><a class="back" href="../">FOLEY WAVE</a><h1>BRD<span>.</span></h1><p>Nature is your instrument.</p></div>
-    <div class="place"><span id="habitatName">WETLAND</span><strong id="clock">06:00</strong></div>
+    <div class="place"><span id="habitatName">MAINE LAKES</span><strong id="clock">06:00</strong></div>
   </header>
-  <div class="birdpoints" id="birdpoints" aria-label="Tap birds to play and mix their calls">
-    <button type="button" class="point point-one" id="birdOne"><span class="point-ring"><i></i></span><span class="point-name">Canada goose</span></button>
-    <button type="button" class="point point-two" id="birdTwo"><span class="point-ring"><i></i></span><span class="point-name">Red-winged blackbird</span></button>
+  <div class="birdpoints" id="birdpoints" aria-label="Tap sounds in the landscape to play and mix them">
+    <button type="button" class="point point-one" id="birdOne"><span class="point-ring"><i></i></span><span class="point-name">Common loon</span></button>
+    <button type="button" class="point point-two" id="birdTwo"><span class="point-ring"><i></i></span><span class="point-name">Loon solo</span></button>
   </div>
   <footer class="dock">
-    <div class="wording"><span id="phaseName">DAWN CHORUS</span><h2 id="sceneName">Water to sky.</h2></div>
+    <div class="wording"><span id="phaseName">DAWN CHORUS</span><h2 id="sceneName">Maine lakes.</h2></div>
+    <div class="climate"><div class="climate-top"><label for="climateDial">Warmth</label><output id="climateValue">Maine lakes</output></div><input type="range" class="climate-dial" id="climateDial" min="0" max="7" step="1" value="5" aria-valuetext="Maine lakes"><div class="climate-ends"><span>TROPICS</span><span>COOL</span><span>ICE</span></div></div>
     <div class="timebar" role="group" aria-label="Time of day">
       <button data-phase="dawn" aria-pressed="true">Dawn</button><button data-phase="day" aria-pressed="false">Day</button><button data-phase="dusk" aria-pressed="false">Dusk</button><button data-phase="night" aria-pressed="false">Night</button>
     </div>
     <div class="toolbar">
-      <div class="habitats" role="group" aria-label="Habitat"><button data-habitat="water" aria-pressed="true">Water</button><button data-habitat="earth" aria-pressed="false">Earth</button></div>
+      
       <button id="play" class="play">Start audio</button>
       <button id="mix" class="mix" aria-controls="mixer" aria-expanded="false">Mix <span id="activeCount">2</span></button>
     </div>
-    <p class="notice" id="status" role="status">Tap Start audio, then explore the birds.</p>
+    <p class="notice" id="status" role="status">Tap Start audio, then explore the landscape.</p>
   </footer>
   <aside class="mixer" id="mixer" hidden aria-label="Sound mixer">
     <div class="mixer-head"><div><span>YOUR SOUNDSCAPE</span><h2>Sound layers</h2></div><button class="close" id="closeMixer" aria-label="Close mixer">×</button></div>
-    <div class="sound-list" id="soundList"></div>
+    <div class="library-tabs" role="group" aria-label="Sound library"><button id="localSounds" aria-pressed="true">This habitat</button><button id="allSounds" aria-pressed="false">All sounds</button></div><div class="sound-list" id="soundList"></div>
     <div class="detail" id="detail">
       <div class="detail-head"><strong id="selectedName">Water</strong><button id="trigger" type="button">Play once</button></div>
       <div class="level"><label for="volume">Volume <output id="volumeValue">60%</output></label><input type="range" id="volume" min="0" max="100" value="60"></div>
@@ -44,9 +46,9 @@
     <div class="motion">
       <div class="level"><label for="motionIntensity">Flight intensity <output id="motionValue">30%</output></label><input type="range" id="motionIntensity" min="0" max="100" value="30"></div><button id="motionLock" aria-pressed="false">Lock flight</button>
     </div>
-    <div class="record-row"><button id="record" class="record"><span></span> Record</button><span id="recordTime" aria-live="polite"></span><a id="download" hidden download>Save audio</a><button id="sources" class="source-button">Sources</button></div>
+    <div class="record-row"><button id="record" class="record"><span></span> Record</button><span id="recordTime" aria-live="polite"></span><a id="download" hidden download>Save audio</a><a id="downloadCredits" hidden download>Save credits</a><button id="sources" class="source-button">Sources</button></div>
   </aside>
-  <dialog id="credits"><div class="credit-head"><h2>Sound & image sources</h2><button id="closeCredits" class="close" aria-label="Close sources">×</button></div><p>Field recordings, not synthesized bird calls. Recordings were trimmed where necessary, level-normalized and converted to MP3.</p><ul id="creditList"></ul></dialog>
+  <dialog id="credits"><div class="credit-head"><h2>Sound & image sources</h2><button id="closeCredits" class="close" aria-label="Close sources">×</button></div><p>Real field recordings, not synthesized bird calls. Habitats are creative soundscapes; not every sound was recorded in the depicted location. Recordings were trimmed, softly filtered, normalized and converted to MP3. If you share a recording containing an attribution-licensed sample, include its credit file.</p><ul id="creditList"></ul></dialog>
 </main>
 <script src="app.js"></script>
 </body>

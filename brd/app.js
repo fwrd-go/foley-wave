@@ -4,18 +4,57 @@ const app=$('experience'),status=$('status'),play=$('play'),mixer=$('mixer');
 const definitions=[
  {id:'stream',name:'Flowing stream',bed:true,level:60,active:true,mode:'loop'},
  {id:'rain',name:'Soft rain',bed:true,level:28,active:false,mode:'loop'},
- {id:'goose',name:'Canada goose',bed:false,level:22,active:false,mode:'trigger'},
- {id:'blackbird',name:'Red-winged blackbird',bed:false,level:24,active:true,mode:'loop'},
+ {id:'goose',name:'Canada goose',bed:false,level:18,active:false,mode:'trigger'},
+ {id:'blackbird',name:'Red-winged blackbird',bed:false,level:22,active:false,mode:'loop'},
  {id:'sparrow',name:'Song sparrow',bed:false,level:20,active:false,mode:'loop'},
- {id:'chorus',name:'Birdsong field',bed:true,level:32,active:false,mode:'loop'}
+ {id:'chorus',name:'Birdsong field',bed:true,level:32,active:false,mode:'loop'},
+ {id:'loon',name:'Common loon',bed:false,level:25,active:true,mode:'loop'},
+ {id:'looncall',name:'Loon solo',bed:false,level:21,active:false,mode:'trigger'},
+ {id:'ravenmaine',name:'Acadia raven',bed:false,level:16,active:false,mode:'trigger'},
+ {id:'surf',name:'Gentle surf',bed:true,level:55,active:false,mode:'loop'},
+ {id:'gull',name:'Herring gull',bed:false,level:18,active:false,mode:'trigger'},
+ {id:'shorebirds',name:'Laughing gull · distant',bed:false,level:22,active:false,mode:'loop'},
+ {id:'tropical',name:'Rainforest chorus',bed:true,level:52,active:false,mode:'loop'},
+ {id:'piha',name:'Piha call',bed:false,level:14,active:false,mode:'trigger'},
+ {id:'desertraven',name:'Canyon raven',bed:false,level:22,active:false,mode:'loop'},
+ {id:'woodpecker',name:'Woodpecker tapping',bed:false,level:17,active:false,mode:'trigger'},
+ {id:'forest_rain',name:'Forest rain',bed:true,level:55,active:false,mode:'loop'},
+ {id:'iceberg',name:'Singing iceberg',bed:true,level:15,active:false,mode:'loop'}
 ];
-const channels=new Map(definitions.map(d=>[d.id,{...d,echo:0,buffer:null,loading:null,loadFailed:false,voices:new Set(),timer:null,graph:null}]));
-let ctx,master,analyser,recordDest,running=false,starting=false,selected='stream',habitat='water',phase='dawn';
-let mediaRecorder=null,recordChunks=[],recordStarted=0,recordTicker=null,downloadUrl=null;
+const channels=new Map(definitions.map(d=>[d.id,{...d,echo:0,buffer:null,loading:null,loadFailed:false,voices:new Set(),timer:null,graph:null,nextFade:0}]));
+let ctx,master,analyser,recordDest,running=false,starting=false,selected='loon',habitat='maine',phase='dawn',showAll=false;
+let mediaRecorder=null,recordChunks=[],recordStarted=0,recordTicker=null,downloadUrl=null,creditsDownloadUrl=null,recordedSounds=new Set();
 let locked=matchMedia('(prefers-reduced-motion: reduce)').matches,intensity=30;
-const habitatDefaults={water:['stream','blackbird'],earth:['chorus','sparrow']};
+const order=['tropical','desert','coast','earth','water','maine','forest','ice'];
+const habitatDefaults={
+ tropical:['tropical'],desert:['desertraven'],coast:['surf','shorebirds'],earth:['chorus','sparrow'],
+ water:['stream','blackbird'],maine:['stream','loon'],forest:['forest_rain'],ice:['iceberg']
+};
 const habitatStates={};
-const placeInfo={water:{label:'WETLAND',scene:'Water to sky.',birdIds:['goose','blackbird'],alt:'Sunrise over a still lake at an Indiana wildlife refuge'},earth:{label:'MEADOW',scene:'Earth to sky.',birdIds:['sparrow','chorus'],alt:'A tree and golden meadow under a wide morning sky'}};
+const placeInfo={
+ tropical:{label:'TROPICAL FOREST',scene:'Tropics.',short:'Tropics',image:'rainforest.jpg',birdIds:['piha','tropical'],sounds:['tropical','piha','rain','stream'],alt:'Sunlight and dense tropical leaves in El Yunque, Puerto Rico'},
+ desert:{label:'SONORAN DESERT',scene:'Desert.',short:'Desert',image:'desert.jpg',birdIds:['desertraven','chorus'],sounds:['desertraven','chorus','woodpecker'],alt:'Open sky, saguaro cactus and distant Sonoran Desert mountains'},
+ coast:{label:'COAST',scene:'Seacoast.',short:'Coast',image:'coast.jpg',birdIds:['gull','shorebirds'],sounds:['surf','gull','shorebirds','goose'],alt:'Rocky coastal shoreline and ocean'},
+ earth:{label:'MEADOW',scene:'Meadow.',short:'Meadow',image:'meadow.jpg',birdIds:['sparrow','chorus'],sounds:['chorus','sparrow','rain','stream'],alt:'A tree and golden meadow under a wide morning sky'},
+ water:{label:'WETLAND',scene:'Wetland.',short:'Wetland',image:'water.jpg',birdIds:['goose','blackbird'],sounds:['stream','rain','goose','blackbird','chorus'],alt:'Sunrise over a still lake at an Indiana wildlife refuge'},
+ maine:{label:'MAINE LAKES',scene:'Maine lakes.',short:'Maine lakes',image:'maine.jpg',birdIds:['loon','looncall'],sounds:['stream','loon','looncall','ravenmaine','rain','blackbird'],alt:'Jordan Pond at sunset, Acadia National Park, Maine'},
+ forest:{label:'REDWOOD FOREST',scene:'Redwoods.',short:'Redwoods',image:'redwoods.jpg',birdIds:['woodpecker','forest_rain'],sounds:['forest_rain','woodpecker','stream','rain','chorus'],alt:'Fog between towering California redwoods and lush forest plants'},
+ ice:{label:'ICE REALM',scene:'Ice realm.',short:'Ice',image:'glacier.jpg',birdIds:['iceberg','stream'],sounds:['iceberg','stream','shorebirds'],alt:'Blue glacial ice in Pedersen Lagoon at Kenai Fjords, Alaska'}
+};
+let backdropToken=0,backdropFile='maine.jpg';
+function sceneImage(){return habitat==='water'&&phase==='dusk'?'marsh.jpg':placeInfo[habitat].image}
+function updateLandscape(){
+ const file=sceneImage();const token=++backdropToken;if(file===backdropFile)return;const img=new Image();
+ const next='assets/'+file;
+ img.onload=()=>{
+  if(token!==backdropToken)return;
+  const fade=$('landscapeFade');fade.style.transition='none';fade.style.backgroundImage='url("assets/'+backdropFile+'")';fade.style.opacity='1';
+  $('landscape').style.backgroundImage='url("'+next+'")';backdropFile=file;
+  void fade.offsetWidth;
+  fade.style.transition='opacity 1.15s ease';fade.style.opacity='0';
+ };
+ img.onerror=()=>message('Landscape image could not load.');img.src=next;
+}
 const phaseInfo={dawn:['06:00','DAWN CHORUS'],day:['12:00','MIDDAY'],dusk:['19:30','EVENING CHORUS'],night:['23:00','NIGHTFALL']};
 function message(msg){status.textContent=msg}
 function audioSupported(){return Boolean(window.AudioContext||window.webkitAudioContext)}
@@ -61,10 +100,10 @@ function voice(c,fade=true){
  if(!running||!c.buffer)return;
  const node=ctx.createBufferSource(),env=ctx.createGain(),now=ctx.currentTime+.015,dur=c.buffer.duration;
  node.buffer=c.buffer;node.connect(env);env.connect(c.graph.level);
- let edge=fade?Math.min(c.bed?.50:.08,dur/4):.025;
+ let edge=fade?Math.min(c.nextFade|| (c.bed ? .65 : .12),dur/4):.025;c.nextFade=0;
  env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(1,now+edge);
  env.gain.setValueAtTime(1,now+Math.max(edge,dur-edge));env.gain.linearRampToValueAtTime(0,now+dur);
- const v={node,env};c.voices.add(v);node.onended=()=>{c.voices.delete(v);try{node.disconnect();env.disconnect()}catch{};renderPoints()};
+ const v={node,env};c.voices.add(v);if(mediaRecorder&&mediaRecorder.state==='recording')recordedSounds.add(c.id);node.onended=()=>{c.voices.delete(v);try{node.disconnect();env.disconnect()}catch{};renderPoints()};
  node.start(now);renderPoints();return dur;
 }
 function clearChannel(c,fade=.12){
@@ -81,7 +120,7 @@ async function loop(c){
    if(!running||!c.active||c.mode!=='loop'||c.timer!==null)return;
    const dur=voice(c);
    if(!dur)return;
-   const gap=c.bed?-.48:3+Math.random()*8;
+   const gap=c.bed?-.6:(c.id==='loon'||c.id==='desertraven'?14+Math.random()*18:7+Math.random()*13);
    c.timer=setTimeout(()=>{c.timer=null;loop(c)},Math.max(250,(dur+gap)*1000));
  }catch(e){c.active=false;c.loadFailed=true;message(e.message);render()}
 }
@@ -94,7 +133,7 @@ async function start(){
    const available=await Promise.allSettled([...channels.values()].filter(c=>c.active).map(c=>ensureBuffer(c)));
    if(!available.some(a=>a.status==='fulfilled')&&[...channels.values()].some(c=>c.active))throw new Error('Sound files could not be loaded. Please try again.');
    for(const c of channels.values())if(c.active&&c.mode==='loop')loop(c);
-   play.textContent='Pause';message('Tap birds to add calls. Open Mix to shape each sound.');
+   play.textContent='Pause';message('Tap sounds in the landscape. Open Mix to shape them.');
    return true;
  }catch(e){running=false;message(e.message||'Unable to start audio.');play.textContent='Start audio';return false}
  finally{starting=false;play.disabled=false;render()}
@@ -133,6 +172,7 @@ function render(){
  renderPoints();$('activeCount').textContent=[...channels.values()].filter(c=>c.active&&c.mode==='loop').length;
  for(const c of channels.values()){
    const tile=$('soundList').querySelector('[data-id="'+c.id+'"]');if(!tile)continue;
+   tile.hidden=!(showAll||placeInfo[habitat].sounds.includes(c.id)||c.active||c.id===selected);
    tile.classList.toggle('selected',c.id===selected);
    const b=tile.querySelector('.toggle');b.textContent=c.mode==='trigger'?'▶':c.active?'●':'○';
    b.setAttribute('aria-pressed',String(c.active&&c.mode==='loop'));b.setAttribute('aria-label',c.mode==='trigger'?'Play '+c.name:(c.active?'Stop ':'Start ')+c.name+' loop');
@@ -161,14 +201,23 @@ function changeHabitat(next){
  habitat=next;const wanted=habitatStates[next]||habitatDefaults[next];
  for(const c of channels.values()){
    const active=wanted.includes(c.id)&&c.mode==='loop';
-   if(c.active!==active){c.active=active;if(active&&running)loop(c);else clearChannel(c)}
+   if(c.active!==active){c.active=active;if(active&&running){c.nextFade=1.25;loop(c)}else clearChannel(c,1.3)}
  }
- app.dataset.habitat=next;$('habitatName').textContent=placeInfo[next].label;$('sceneName').textContent=placeInfo[next].scene;$('landscape').setAttribute('aria-label',placeInfo[next].alt);
- document.querySelectorAll('.habitats button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.habitat===next)));
- render();
+ selected=placeInfo[next].sounds[0];app.dataset.habitat=next;
+ $('habitatName').textContent=placeInfo[next].label;$('sceneName').textContent=placeInfo[next].scene;$('landscape').setAttribute('aria-label',placeInfo[next].alt);
+ $('climateValue').textContent=placeInfo[next].short;$('climateDial').value=order.indexOf(next);$('climateDial').setAttribute('aria-valuetext',placeInfo[next].short);
+ updateLandscape();render();
 }
-document.querySelectorAll('.habitats button').forEach(b=>b.addEventListener('click',()=>changeHabitat(b.dataset.habitat)));
-document.querySelectorAll('.timebar button').forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;app.dataset.phase=phase;$('clock').textContent=phaseInfo[phase][0];$('phaseName').textContent=phaseInfo[phase][1];document.querySelectorAll('.timebar button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+let dialTimer;
+$('climateDial').addEventListener('input',e=>{
+ const next=order[Number(e.target.value)];
+ $('climateValue').textContent=placeInfo[next].short;$('climateDial').setAttribute('aria-valuetext',placeInfo[next].short);
+ clearTimeout(dialTimer);dialTimer=setTimeout(()=>changeHabitat(next),150);
+});
+$('climateDial').addEventListener('change',e=>{clearTimeout(dialTimer);changeHabitat(order[Number(e.target.value)])});
+document.querySelectorAll('.timebar button').forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;app.dataset.phase=phase;$('clock').textContent=phaseInfo[phase][0];$('phaseName').textContent=phaseInfo[phase][1];document.querySelectorAll('.timebar button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateLandscape()}));
+$('localSounds').addEventListener('click',()=>{showAll=false;$('localSounds').setAttribute('aria-pressed','true');$('allSounds').setAttribute('aria-pressed','false');render()});
+$('allSounds').addEventListener('click',()=>{showAll=true;$('localSounds').setAttribute('aria-pressed','false');$('allSounds').setAttribute('aria-pressed','true');render()});
 function openMix(){mixer.hidden=false;$('mix').setAttribute('aria-expanded','true');$('closeMixer').focus()}
 function closeMix(){mixer.hidden=true;$('mix').setAttribute('aria-expanded','false');$('mix').focus()}
 $('mix').addEventListener('click',openMix);$('closeMixer').addEventListener('click',closeMix);
@@ -184,18 +233,28 @@ async function record(){
  try{
    const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
    mediaRecorder=new MediaRecorder(recordDest.stream,mime?{mimeType:mime}:{});
-   recordChunks=[];$('download').hidden=true;
+   recordChunks=[];recordedSounds=new Set([...channels.values()].filter(c=>c.voices.size>0).map(c=>c.id));$('download').hidden=true;$('downloadCredits').hidden=true;if(creditsDownloadUrl){URL.revokeObjectURL(creditsDownloadUrl);creditsDownloadUrl=null}
    if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null}
    mediaRecorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};
    mediaRecorder.onerror=()=>{message('Recording failed. Try again.');resetRecordUI()};
    mediaRecorder.onstop=()=>{
      const type=mediaRecorder.mimeType||recordChunks[0]?.type||'audio/webm';
      const blob=new Blob(recordChunks,{type});recordChunks=[];
-     if(blob.size){downloadUrl=URL.createObjectURL(blob);const dl=$('download');dl.href=downloadUrl;dl.download='BRD-'+new Date().toISOString().replace(/[:.]/g,'-')+(type.includes('mp4')?'.m4a':type.includes('ogg')?'.ogg':'.webm');dl.hidden=false;message('Recording ready. Tap Save audio in Mix.')}
+     if(blob.size){downloadUrl=URL.createObjectURL(blob);const dl=$('download');dl.href=downloadUrl;dl.download='BRD-'+new Date().toISOString().replace(/[:.]/g,'-')+(type.includes('mp4')?'.m4a':type.includes('ogg')?'.ogg':'.webm');dl.hidden=false;message('Recording ready. Tap Save audio in Mix.');writeRecordingCredits(new Set(recordedSounds))}
      resetRecordUI();
    };
    mediaRecorder.start(1000);recordStarted=Date.now();$('record').classList.add('recording');$('record').innerHTML='<span></span> Stop recording';$('recordTime').textContent='00:00';recordTicker=setInterval(()=>$('recordTime').textContent=formatTime(Date.now()-recordStarted),500);
  }catch(e){message('Unable to record: '+e.message);resetRecordUI()}
+}
+async function writeRecordingCredits(used){
+ try{
+   const res=await fetch('credits.json'),data=await res.json();
+   const relevant=data.filter(x=>used.has(x.asset.split('/').pop().split('.')[0]));
+   const lines=['BRD · Foley Wave — recording source credits','Field recordings used in this mix were level-normalized, filtered, trimmed, and mixed.',''];
+   for(const x of relevant)lines.push(x.name+' — '+x.artist+' | '+x.license+' '+(x.licenseURL||'')+' | '+x.page);
+   const text=lines.join('\n');
+   creditsDownloadUrl=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=$('downloadCredits');a.href=creditsDownloadUrl;a.download='BRD-recording-credits.txt';a.hidden=false;
+ }catch(e){message('Recording ready. Source credits are available in Mix → Sources.')}
 }
 function resetRecordUI(){if(recordTicker)clearInterval(recordTicker);recordTicker=null;$('record').classList.remove('recording');$('record').innerHTML='<span></span> Record'}
 $('record').addEventListener('click',record);
@@ -203,7 +262,7 @@ if(!window.MediaRecorder){$('record').disabled=true;$('record').title='Recording
 const credits=$('credits');
 $('sources').addEventListener('click',async()=>{
  if(!$('creditList').children.length){
-  try{const r=await fetch('credits.json');if(!r.ok)throw Error('Source credits did not load.');const data=await r.json();for(const x of data){const li=document.createElement('li'),a=document.createElement('a');a.href=x.page;a.target='_blank';a.rel='noopener';a.textContent=x.name;li.append(a,document.createTextNode(' — '+x.artist+' · '+x.license));$('creditList').append(li)}}catch(e){$('creditList').textContent='Credit details could not load. See credits.json in the BRD repository.'}
+  try{const r=await fetch('credits.json');if(!r.ok)throw Error('Source credits did not load.');const data=await r.json();for(const x of data){const li=document.createElement('li'),a=document.createElement('a');a.href=x.page;a.target='_blank';a.rel='noopener';a.textContent=x.name;li.append(a,document.createTextNode(' — '+x.artist+' · '));if(x.licenseURL){const l=document.createElement('a');l.href=x.licenseURL;l.target='_blank';l.rel='noopener';l.textContent=x.license;li.append(l)}else li.append(document.createTextNode(x.license));$('creditList').append(li)}}catch(e){$('creditList').textContent='Credit details could not load. See credits.json in the BRD repository.'}
  }
  credits.showModal();
 });
@@ -219,10 +278,10 @@ function draw(now){
  const dt=Math.min(.05,(now-(last||now))/1000);last=now;
  if(running&&analyser){analyser.getByteTimeDomainData(audioData);let sum=0;for(let i=0;i<audioData.length;i++){const v=(audioData[i]-128)/128;sum+=v*v}energy+=(Math.min(1,Math.sqrt(sum/audioData.length)*5)-energy)*.035}else energy*=.96;
  paint.clearRect(0,0,w,h);
- const n=habitat==='water'?7:4;
+ const n=habitat==='ice'?0:habitat==='water'||habitat==='coast'||habitat==='maine'?5:habitat==='desert'?2:3;
  for(let i=0;i<n;i++){const f=fliers[i],m=locked?0:intensity/100;
    if(m>0){f.x+=(.018+.012*energy)*m*f.rate*dt;if(f.x>1.12)f.x=-.13;f.phase+=(1.3+energy)*m*dt}
-   const yy=(f.y+(habitat==='earth'?.08:0))*h+Math.sin(f.phase)*4*m;
+   const yy=(f.y+((habitat==='earth'||habitat==='forest') ? .08 : 0))*h+Math.sin(f.phase)*4*m;
    bird(f.x*w,yy,f.size*Math.min(1.6,Math.max(.85,w/400)),Math.sin(f.phase)*.34,phase==='night'?'#0e171bc9':'#18211dd6');
  }
  requestAnimationFrame(draw);

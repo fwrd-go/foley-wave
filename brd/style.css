@@ -29,3 +29,32 @@ dialog{background:#202e24;color:var(--cream);border:1px solid #74866e;border-rad
 @media(max-width:360px){.header,.dock{padding-left:15px;padding-right:15px}.habitats button{padding:0 9px}.play,.mix{padding:0 11px}.toolbar{gap:5px}.point-name{font-size:11px;max-width:125px}.mixer{padding:14px}.point-one{left:21%}[data-habitat=earth] .point-two{left:43%}}
 @media(max-height:570px){.header{padding-top:12px}.header h1{font-size:54px}.header p{font-size:11px;margin-top:9px}.dock{gap:5px}.wording h2{font-size:30px}.point-one{top:33%}.point-two{top:48%}.mixer{max-height:calc(100% - 16px)}}
 @media(prefers-reduced-motion:reduce){.point.burst .point-ring{animation:none}.landscape{transition:none}}
+/* Full-screen habitat transitions and a tactile warm-to-cool instrument dial. */
+.landscape{background-image:url('assets/maine.jpg');background-position:center}
+.landscape-fade{position:absolute;inset:0;z-index:-3;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity 1s ease;will-change:opacity}
+[data-phase=day] .landscape-fade{filter:brightness(1.13) saturate(.83)}
+[data-phase=dusk] .landscape-fade{filter:brightness(.9) saturate(.9)}
+[data-phase=night] .landscape-fade{filter:brightness(.33) saturate(.6) hue-rotate(12deg)}
+[data-habitat=forest] .landscape,[data-habitat=tropical] .landscape{background-position:center}
+[data-habitat=ice] .landscape{background-position:43% center}
+.climate{padding:2px 0;display:grid;gap:3px}
+.climate-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}
+.climate-top output{font-size:12px;font-weight:700;color:#e1e9d8}
+.climate-dial{appearance:none;-webkit-appearance:none;width:100%;height:38px!important;margin:0;background:transparent;touch-action:pan-y}
+.climate-dial::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#c78e44 0%,#d3b76c 20%,#98bd81 42%,#649a87 65%,#7bafb6 82%,#d1edf0 100%)}
+.climate-dial::-webkit-slider-thumb{-webkit-appearance:none;width:27px;height:27px;border-radius:50%;background:#faf5e7;border:3px solid #252e25;box-shadow:0 0 0 2px #f7f4e8;margin-top:-7.5px}
+.climate-dial::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#c78e44,#d3b76c,#98bd81,#649a87,#7bafb6,#d1edf0)}
+.climate-dial::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#faf5e7;border:3px solid #252e25;box-shadow:0 0 0 2px #f7f4e8}
+.climate-ends{display:flex;justify-content:space-between;font-size:9px;font-weight:800;letter-spacing:.09em;color:#e1e9d8;margin-top:-4px}
+.toolbar .play{flex:1}.toolbar .mix{min-width:94px;justify-content:center}
+.library-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.library-tabs button{background:#35473a;color:var(--cream);min-height:40px;border-radius:5px;font-size:12px;font-weight:800}
+.library-tabs button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+#downloadCredits{border:1px solid #778a74;background:transparent;color:var(--cream)}
+[data-habitat=ice] .point-one{top:36%;left:31%}[data-habitat=ice] .point-two{top:52%;left:72%}
+[data-habitat=maine] .point-one{left:33%;top:38%}[data-habitat=maine] .point-two{top:52%}
+[data-habitat=tropical] .point-one,[data-habitat=forest] .point-one{top:34%;left:32%}
+[data-habitat=tropical] .point-two,[data-habitat=forest] .point-two{top:51%;left:76%}
+@media(max-height:680px){.dock{gap:8px}.climate-dial{height:31px!important}.wording h2{font-size:34px}.timebar button{min-height:41px}.point-two{top:49%}.header h1{font-size:62px}}
+@media(max-height:530px){.header p{display:none}.header h1{font-size:48px}.header{padding-top:8px}.dock{gap:3px}.wording h2{font-size:28px}.wording span{font-size:9px}.climate-top{font-size:11px}.climate-dial{height:27px!important}.point-one{top:31%}.point-two{top:39%}}
+@media(prefers-reduced-motion:reduce){.landscape-fade{transition:none}}

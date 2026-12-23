@@ -97,5 +97,185 @@
     "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Meadow-338211.jpg/1280px-Meadow-338211.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "source_sha1": "3779fb69891ada2ea1d3108f40183a1dc4e2ac0a",
     "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Common loon — USFWS recording (recording location not specified)",
+    "asset": "assets/loon.mp3",
+    "artist": "U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Loons.ogg",
+    "sha256": "8e35b4dea6061ca10884b7a2c2841d7ea53b5d1a68d89f83d7704d8911c016cb",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Loon solo (recording location not specified)",
+    "asset": "assets/looncall.mp3",
+    "artist": "stephan / PDSounds",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Loon_call.ogg",
+    "sha256": "37520a5ac5cc0119cf7dd1aaf066690902218c3c1407ec8d2b550fda05cce4f8",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Acadia raven — Maine, 1996",
+    "asset": "assets/ravenmaine.mp3",
+    "artist": "G. McGrane",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Common_Raven.ogg",
+    "sha256": "b281d64e108b2715082184aef643f295d9ff9cc16f44fca7cfb0603b393ebcc0",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "South Carolina beach",
+    "asset": "assets/surf.mp3",
+    "artist": "Anthropic42",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Beach_sounds_South_Carolina.ogg",
+    "sha256": "0edb224fe7c3ed8535aced50cf936ab25677c0d903bb00fe9ec460e039ef4aeb",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Herring gull",
+    "asset": "assets/gull.mp3",
+    "artist": "avphillips / PDSounds",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Gull_1.ogg",
+    "sha256": "4a4d23f4cd183ed4b4b93b03899868e31f321f44e547bbe37c4f3e05fbd21a97",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Laughing gull (distant) — Cape May",
+    "asset": "assets/shorebirds.mp3",
+    "artist": "U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Cape_May_Shorebirds_(distant).ogg",
+    "sha256": "723b88c845396993d765c19735937fe617a717bcd8fec6e22ad432668650a55f",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Guadeloupe rainforest chorus",
+    "asset": "assets/tropical.mp3",
+    "artist": "ezwa / PDSounds",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Walk_in_the_rainforest.ogg",
+    "sha256": "00409ee4119e9fe1f7a63e7e04098740ca85c3e03e58c2566292000085bcacd5",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Screaming piha — Venezuela",
+    "asset": "assets/piha.mp3",
+    "artist": "Felix Blume",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Lipaugus_vociferans_singing_and_whistling.ogg",
+    "sha256": "09901845de62cca929dc7c22a4d7dd302c2c4245eeede7327e20f1f63862136d",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Canyon raven — Grand Canyon",
+    "asset": "assets/desertraven.mp3",
+    "artist": "Grand Canyon NPS",
+    "license": "Public domain (U.S. government work); also CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_Raven_Calls_20110217_-ew_(5454480073).webm",
+    "sha256": "ece1e054b265b374968420b8cb69a53b8a673fce819d0e7fef837f42b76a53fd",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Woodpecker tapping",
+    "asset": "assets/woodpecker.mp3",
+    "artist": "U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Woodpecker_tapping.ogg",
+    "sha256": "9e030f464885bfa595836e6b33d1a63cb268199da886b1312b4f96aeab64e369",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Light forest rain — Illinois (not recorded in redwoods)",
+    "asset": "assets/forest_rain.mp3",
+    "artist": "kvgarlic / Freesound",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav",
+    "sha256": "362a2247b3b013c6a57511abf3372cacc23b0cb816a5c07876de9e094e29f212",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped; compressed peaks for gentler rain"
+  },
+  {
+    "name": "Singing iceberg — Antarctica, Weddell Sea (audio record)",
+    "asset": "assets/iceberg.mp3",
+    "artist": "Christian Müller, Vera Schlindwein, Alfons Eckstaller and Heinz Miller (2005)",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Singing_iceberg.oga",
+    "sha256": "8c9463c7d42547416491dfa339cb7fdf0dacca0f97cecf785c893f7e9834dc15",
+    "changes": "Audio extracted as needed, selected excerpt, high-pass and low-pass filtered, level-normalized and encoded as MP3; metadata stripped"
+  },
+  {
+    "name": "Sonoran Desert, Scottsdale",
+    "asset": "assets/desert.jpg",
+    "artist": "Bigmacthealmanac",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sonoran_Desert_in_Scottsdale,_AZ.jpg",
+    "sha256": "1bc9901396799ba87af368782d6e6f3051154928e9713ed89fcc73b141c0adc0",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "El Yunque National Rain Forest",
+    "asset": "assets/rainforest.jpg",
+    "artist": "Roy Hewitt / USFWS Southeast",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:El_Yunque_National_Rain_Forest,_Puerto_Rico_(30112474870).jpg",
+    "sha256": "695da4c99b1c1a5f23bd78ec1d95190bc099db9b1974fb646f28316610d7e0b6",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Fog, Redwood National Park",
+    "asset": "assets/redwoods.jpg",
+    "artist": "National Park Service",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Redwood_and_fog.jpg",
+    "sha256": "efab5eea3f377a4558f0c2a080e40bad87eda44dc8f368cb6247c78eaf9ad578",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Blue ice, Pedersen Lagoon, Alaska",
+    "asset": "assets/glacier.jpg",
+    "artist": "Jim Pfeiffenberger / NPS",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Glacier_Features_Iceberg,_Pedersen_Lagoon_(32495172131).jpg",
+    "sha256": "d4663814efedd1f98dc6d395771665819225ea2aa085ff031fc6e44c8173b60c",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Jordan Pond at sunset, Acadia National Park, Maine",
+    "asset": "assets/maine.jpg",
+    "artist": "Victoria Stauffenberg / NPS",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Acadia_National_Park_(3510acde-e0e4-4d80-b901-4480a8831ce0).jpg",
+    "sha256": "98e0aaf449cc3ab3bba68aaf30922549dc1c91094ca1532ae8335b9cdc39349c",
+    "changes": "Resized and metadata stripped"
+  },
+  {
+    "name": "Rocky coast, Acadia National Park, Maine",
+    "asset": "assets/coast.jpg",
+    "artist": "Victoria Stauffenberg / NPS",
+    "license": "Public domain",
+    "licenseURL": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Acadia_National_Park_(0a019bb1-ff42-4aa2-a8d0-387f18083f67).jpg",
+    "sha256": "99616e71fe7f58492ce45b488c2d1dd03390f818a16bcf78399f7860364c20b7",
+    "changes": "Resized and metadata stripped"
   }
 ]
